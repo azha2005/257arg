@@ -23,6 +23,7 @@ OUTPUT = ROOT / "outputs/editor_uninominal"
 BASE = {"D23": "Unión por la Patria", "R23": "LLA + Juntos por el Cambio",
         "D23b": "Sergio Massa", "R23b": "Javier Milei"}
 GEOMETRY = {"radios": "radios_2022", "circuitos": "circuitos_2025"}
+DEPARTMENTS = ROOT / "geometria/Base deptos 1869-2022/Departamentos_2022_INDEC.shp"
 ARTIFACTS = ["index.html", "estilo.css", "app.js", "mapa.js", "plan.js", "lean.js", "reparto.js", "export.js", "LEEME.md"]
 FRAME_SOUTH = -56  # grados: más al sur queda fuera del encuadre inicial
 BORDER_GAP = 2e-4  # grados (unos 20 m): distancia máxima entre piezas vecinas de distinta jurisdicción
@@ -113,7 +114,20 @@ def rings(geom, left, top):
     return result
 
 
-def build_layer(frame, name, mode, code, seats, labels, output):
+def department_names():
+    """Código INDEC 2022 -> nombre completo («Partido de …», «Comuna 2», «Departamento …»)."""
+    table = gpd.read_file(DEPARTMENTS, ignore_geometry=True, encoding="cp1252")
+    return dict(zip(table.cde.astype(str), table.fna.astype(str)))
+
+
+def circuit_departments(radios):
+    """Cada circuito va al departamento donde vive la mayor parte de su población, según sus radios."""
+    weights = radios.groupby(["circ", "county"]).population.sum().reset_index()
+    weights = weights.sort_values("population", ascending=False).drop_duplicates("circ")
+    return dict(zip(weights.circ.astype(str), weights.county.astype(str)))
+
+
+def build_layer(frame, name, mode, code, seats, labels, output, names, dept_of=None):
     frame = frame.sort_values("pid", ignore_index=True)
     frame["pid"] = frame.pid.astype(str)
     fields, definitions = elections(frame, labels)
@@ -137,8 +151,9 @@ def build_layer(frame, name, mode, code, seats, labels, output):
         shape = rings(reduced.iloc[ix], left, top) or rings(projected.geometry.iloc[ix], left, top)
         if not shape:
             raise ValueError(f"{code}/{mode}: unidad {row.pid} sin geometría dibujable")
+        dept = str(row.county) if mode == "radios" else dept_of.get(row.pid, f"s{row.county}")
         units.append([row.pid, row.circ if mode == "radios" else row.pid, int(row.population),
-                      int(row.distrito), value[ix], shape, covered[ix]])
+                      int(row.distrito), value[ix], shape, covered[ix], dept])
     signature = hashlib.sha256(json.dumps(
         [[unit[0], unit[1], unit[2], unit[3], unit[4], unit[6]] for unit in units],
         separators=(",", ":"),
@@ -149,7 +164,9 @@ def build_layer(frame, name, mode, code, seats, labels, output):
             "origen": [round(left, 2), round(top, 2)],
             "ancho": math.ceil(right - left), "alto": math.ceil(top - bottom),
             "escala": math.cos(math.radians(lat)), "elecciones": definitions,
-            "unidades": units, "vecinos": edges, "partesExtra": additional_parts}
+            "unidades": units, "vecinos": edges, "partesExtra": additional_parts,
+            "deptos": {dept: names.get(dept, f"Sección {dept[1:]}" if dept.startswith("s") else f"Departamento {dept}")
+                       for dept in sorted({unit[7] for unit in units})}}
     filename = f"{code}-{mode}.js"
     write_js(output / filename, "recibirBase", blob)
     return len(units), sum(unit[2] for unit in units), pieces
@@ -161,6 +178,7 @@ def build_data(archive_path, data_path):
         control = json.loads(archive.read("CONTROL.json"))
         index = []
         pieces = {mode: [] for mode in GEOMETRY}
+        names = department_names()
         for entry in sorted(name for name in archive.namelist() if name.endswith(".gpkg")):
             code = Path(entry).stem.split("_", 1)[0]
             info = control["jurisdicciones"][code]
@@ -168,9 +186,16 @@ def build_data(archive_path, data_path):
             count = info["bancas"]
             path = Path(archive.extract(entry, scratch))
             data = {}
+            dept_of = None
             for mode, layer in GEOMETRY.items():
                 frame = gpd.read_file(path, layer=layer)
-                units, pop, parts = build_layer(frame, name, mode, code, count, control["campos"], data_path)
+                if mode == "radios":
+                    dept_of = circuit_departments(frame)
+                    missing = set(frame.county.astype(str)) - names.keys()
+                    if missing:
+                        raise ValueError(f"{code}: departamentos sin nombre en el INDEC 2022: {sorted(missing)}")
+                units, pop, parts = build_layer(frame, name, mode, code, count, control["campos"], data_path,
+                                                names, dept_of)
                 key = "poblacion_radios" if mode == "radios" else "poblacion_circuitos_estimada"
                 if units != info[mode] or pop != info[key]:
                     raise ValueError(f"{code}/{mode}: recuento o población inesperados")
