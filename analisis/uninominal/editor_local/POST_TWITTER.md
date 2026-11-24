@@ -1,17 +1,17 @@
 # Post para X/Twitter: editor uninominal
 
-Tres tuits. Largos medidos con el conteo de X (el enlace cuenta 23): 248, 237 y 165 caracteres.
+Tres tuits. Largos medidos con el conteo de X (el enlace cuenta 23): 277, 243 y 165 caracteres.
 
 ---
 
 **1/** (sin imagen: el enlace muestra la tarjeta con `portada.png`; si X guardó una tarjeta vieja, subir el número de `?v=`)
 
-Armé un editor para que dibujen sus propios distritos uninominales: radio por radio (o por circuito o departamento), con la población del censo 2022 y los votos de 2023 y 2025 estimados por local de votación. ¡Armen el suyo!
+Armé un editor para que dibujen sus propios distritos uninominales, o sus propias provincias (¡armen su AMBA!): radio por radio, por circuito o por departamento, con la población del censo 2022 y los votos de 2023 y 2025 estimados por local de votación.
 https://azha2005.github.io/editor257/?v=1
 
 **2/** (imágenes: `img/post_editor_amba.png`, `img/post_editor_caba.png`)
 
-Se puede elegir el reparto de bancas (la ley Bignone tal cual o actualizada al censo, sin piso, proporcional), la cantidad de distritos, unir provincias o armar tu propio AMBA, y exportar el mapa en SVG o PNG. También anda en el celular.
+Se puede elegir el reparto de bancas (la ley Bignone tal cual o actualizada al censo, sin piso, proporcional), la cantidad de distritos, unir provincias o recortar provincias nuevas, y exportar el mapa en SVG o PNG. También anda en el celular.
 
 **3/** (imagen: `img/post_editor_provincias.png`)
 
