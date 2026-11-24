@@ -24,7 +24,7 @@ BASE = {"D23": "Unión por la Patria", "R23": "LLA + Juntos por el Cambio",
         "D23b": "Sergio Massa", "R23b": "Javier Milei"}
 GEOMETRY = {"radios": "radios_2022", "circuitos": "circuitos_2025"}
 DEPARTMENTS = ROOT / "geometria/Base deptos 1869-2022/Departamentos_2022_INDEC.shp"
-ARTIFACTS = ["index.html", "estilo.css", "app.js", "mapa.js", "plan.js", "lean.js", "reparto.js", "export.js", "LEEME.md"]
+ARTIFACTS = ["index.html", "estilo.css", "app.js", "mapa.js", "plan.js", "lean.js", "reparto.js", "export.js", "LEEME.md", "portada.png"]   # portada.png: de portada.py
 FRAME_SOUTH = -56  # grados: más al sur queda fuera del encuadre inicial
 BORDER_GAP = 2e-4  # grados (unos 20 m): distancia máxima entre piezas vecinas de distinta jurisdicción
 BORDER_SHARED = 3e-4  # grados (unos 30 m): borde común mínimo entre esas piezas
