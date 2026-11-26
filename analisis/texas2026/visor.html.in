@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Texas 2026 · Primaria republicana al Senado</title>
+<style>
+body{font:16px system-ui;background:#f6f5ef;color:#202525;margin:0 auto;padding:24px;max-width:1020px}
+h1{font:700 2.35rem Georgia;margin:.3em 0} p{max-width:80ch}
+label{display:inline-block;margin:0 16px 10px 0} select{font:inherit;padding:.35em}
+figure{margin:0;overflow:auto;background:white;border:1px solid #ddd;border-radius:8px}
+svg{width:100%;min-width:680px;display:block} path:hover,path:focus{fill-opacity:.85;outline:none;stroke:#222}
+table{border-collapse:collapse;width:100%;margin-top:12px} th,td{padding:5px;text-align:right;border-bottom:1px solid #ddd} th:first-child{text-align:left}
+</style>
+<main>
+<p><a href="democrata.html">Primaria demócrata → general</a> · <a href="super_sankey.html">Sankey de las dos primarias a la general</a></p>
+<p>3 de marzo → 26 de mayo de 2026</p>
+<h1>Primaria republicana al Senado de Texas</h1>
+<label>Territorio <select id="county"><option value="">Todo Texas · 254 condados</option></select></label>
+<label>Escenario <select id="prior"><option value="8">Preferencia por repetir candidato</option><option value="1">Sin preferencia por candidato</option></select></label>
+<p><a href="precintos.html">Ver Sankey calculado por precinto con VoteHub</a></p>
+<p id="totals"></p>
+<figure><svg id="chart" viewBox="0 0 900 515" aria-label="Sankey de flujos simulados entre la primaria y la segunda vuelta"></svg></figure>
+<details><summary>Ver cifras por flujo</summary><table id="values"></table></details>
+<p>Flujos simulados mediante ajuste biproporcional dentro de cada condado. Los votos por candidato son observados. El escenario de continuidad da ocho veces más peso inicial a repetir candidato que a cambiar. El balance solo incorpora el cambio neto de votos válidos al Senado en cada condado. Las entradas y salidas simultáneas quedan fuera de este supuesto.</p>
+<p>Fuentes: <a href="https://live.txelectionresults.com/2026-republican-primary/races/5">primaria</a> · <a href="https://live.txelectionresults.com/2026-republican-primary-runoff/races/33715">segunda vuelta</a> · <a href="condados.csv">votos por condado y modalidad (CSV)</a></p>
+</main>
+<script>
+const votes = __DATA__;
+const left = ['Cornyn','Paxton','Hunt','Canady','Bender','Khan','Adefope','Bierschwale','Entrada neta'];
+const right = ['Cornyn','Paxton','Salida neta'];
+const colors = ['#265a91','#ba382b','#35846c','#a77318','#915b8d','#727a35','#95624d','#43808a','#707579'];
+const county = document.getElementById('county');
+const prior = document.getElementById('prior');
+const chart = document.getElementById('chart');
+const fmt = new Intl.NumberFormat('es-AR');
+const sum = values => values.reduce((total, value) => total + value, 0);
+for (const name of Object.keys(votes)) county.add(new Option(name, name));
+
+function fit(v, weight) {
+  const a = v.slice(0, 8), b = v.slice(8);
+  const delta = sum(b) - sum(a);
+  a.push(Math.max(0, delta));
+  b.push(Math.max(0, -delta));
+  const flow = a.map((total, i) => b.map((target, j) =>
+    total && target ? (i === j && j < 2 ? weight : 1) : 0));
+  for (let pass = 0; pass < 120; pass++) {
+    flow.forEach((row, i) => {
+      const current = sum(row);
+      if (current) row.forEach((value, j) => row[j] = value * a[i] / current);
+    });
+    b.forEach((target, j) => {
+      const current = sum(flow.map(row => row[j]));
+      if (current) flow.forEach(row => row[j] *= target / current);
+    });
+  }
+  return flow;
+}
+
+function mark(tag, attrs, label) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  if (label) node.textContent = label;
+  chart.append(node);
+  return node;
+}
+
+function draw() {
+  const rows = county.value ? [votes[county.value]] : Object.values(votes);
+  const flow = left.map(() => right.map(() => 0));
+  for (const row of rows) fit(row, Number(prior.value)).forEach((parts, i) =>
+    parts.forEach((value, j) => flow[i][j] += value));
+  const a = flow.map(sum), b = right.map((_, j) => sum(flow.map(row => row[j])));
+  document.getElementById('totals').textContent =
+    fmt.format(Math.round(sum(a.slice(0,8)))) + ' votos en marzo · ' +
+    fmt.format(Math.round(sum(b.slice(0,2)))) + ' votos en mayo · flujos simulados';
+  const scale = sum(a) ? 275 / sum(a) : 0;
+  function positions(values) {
+    let y = 53;
+    return values.map(value => {
+      const start = y;
+      if (value) y += value * scale + 20;
+      return start;
+    });
+  }
+  const y1 = positions(a), y2 = positions(b);
+  const s1 = y1.slice(), s2 = y2.slice();
+  chart.replaceChildren();
+  mark('text',{x:19,y:27,'font-weight':700},'Primaria');
+  mark('text',{x:718,y:27,'font-weight':700},'Segunda vuelta');
+  flow.forEach((row, i) => row.forEach((value, j) => {
+    if (!value) return;
+    const y = s1[i], z = s2[j], h = value * scale;
+    s1[i] += h;
+    s2[j] += h;
+    const label = left[i] + ' → ' + right[j] + ' · ≈' + fmt.format(Math.round(value));
+    const path = mark('path',{d:'M 190 '+y+' C 420 '+y+' 480 '+z+' 710 '+z+
+      ' L 710 '+(z+h)+' C 480 '+(z+h)+' 420 '+(y+h)+' 190 '+(y+h)+' Z',
+      fill:colors[i],'fill-opacity':.46,tabindex:0,'aria-label':label});
+    const title = document.createElementNS(chart.namespaceURI,'title');
+    title.textContent = label;
+    path.append(title);
+  }));
+  function nodes(values, labels, offsets, x, tx, palette) {
+    values.forEach((value,i) => {
+      if (!value) return;
+      mark('rect',{x,y:offsets[i],width:8,height:Math.max(1,value*scale),fill:palette[i]});
+      mark('text',{x:tx,y:offsets[i]+Math.max(8,value*scale/2)+4,'font-size':13},
+        labels[i] + ' · ' + fmt.format(Math.round(value)));
+    });
+  }
+  nodes(a,left,y1,182,19,colors);
+  nodes(b,right,y2,710,725,colors);
+  document.getElementById('values').innerHTML = '<tr><th>Origen</th>' +
+    right.map(name=>'<th>'+name+'</th>').join('') + '</tr>' +
+    flow.map((row,i)=>'<tr><th>'+left[i]+'</th>'+row.map(value=>
+      '<td>'+fmt.format(Math.round(value))+'</td>').join('')+'</tr>').join('');
+}
+county.addEventListener('change',draw);
+prior.addEventListener('change',draw);
+draw();
+</script>
+</html>
