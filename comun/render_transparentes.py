@@ -28,6 +28,7 @@ ATLAS.extend(("mapa2003alt", f"atlas_2003alt_{c}.html") for c in
 ATLAS.extend((f"mapa{y}dip", f"atlas_{y}_diputados.html") for y in (1983, 1989, 1995, 1999))
 ATLAS.append(("mapa2001bronca", "atlas_2001bronca.html"))
 ATLAS.extend((f"mapa{y}", f"atlas_{y}.html") for y in (1958, 1962, 1965))   # Cantón (canton5865/atlas5865.py)
+ATLAS.append(("mapa1963", "atlas_1963.html"))
 ATLAS.extend((f"mapa{y}", f"atlas_{y}.html") for y in (2003,2005,2007,2011,2015,2017,2019,2021,2023,2025))
 ATLAS.extend(("mapa2003escenarios", f"atlas_2003_sin_{c}.html") for c in
              ("m","k","l","r","c","moreau","walsh","bravo","altamira","venturino",
@@ -35,6 +36,7 @@ ATLAS.extend(("mapa2003escenarios", f"atlas_2003_sin_{c}.html") for c in
 ATLAS.extend(("mapaAMBA2025radios", f) for f in ("atlas_amba2025radios.html", "atlas_amba2025radios_pob.html"))   # por radio censal (método de Poblaciones)
 ATLAS.extend(("mapaAMBA2003radios", f) for f in ("atlas_amba2003radios.html", "atlas_amba2003radios_pob.html"))   # presidenciales 2003 por radio 2001 (escuelas 2025)
 ATLAS.extend([("mapaAMBA2007", "atlas_amba2007.html"), ("mapa2007circuitos", "atlas_2007circuitos.html")])
+ATLAS.append(("mapaAMBA1946", "atlas_amba1946.html"))
 OUT = os.path.join(ROOT, "png_transparentes")
 ATLAS.extend(("serieAMBA2005_2023radios", f"atlas_{k}.html") for k in
              [f"{y}dip" for y in range(2005, 2024, 2)] +

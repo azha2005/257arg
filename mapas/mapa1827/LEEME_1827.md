@@ -74,7 +74,7 @@ Bordes suavizados con topología compartida (`suavizar()` en el build): la red d
 ## Recursos buscados para los límites de 1827 (17-nov-2026)
 - **Registro Gráfico de octubre de 1831** (y el de septiembre de 1830), Departamento Topográfico, Archivo de Geodesia del MOP bonaerense (La Plata): según Cacopardo y Da Orden «inscribe una división político-administrativa». Única fuente con partidos dibujados cerca de 1827; no está digitalizado (la lámina del artículo es ilegible).
 - **Registro Gráfico de 1833** (Bacle, 4 hojas, ÖAW, CC BY-SA 4.0, IIIF `AC16342027`) y **Parish/Arrowsmith 1836** (David Rumsey 10476.000, georreferenciado): catastrales, sin líneas de partido.
-- **Galimberti**, *Anuario IEHS* 36(1), 2021, cuadro 7: votantes por partido rural 1815-1830 agrupados en diez secciones (I San Nicolás, San Pedro, Baradero; II Arrecifes, Pergamino, Salto, S. A. de Areco, F. de Areco, Rojas; III Pilar, Exaltación, Villa de Luján; IV Lobos, Guardia de Luján; V San Fernando, Conchas, Morón, Matanza; VI San Isidro; VII Flores; VIII Magdalena, Quilmes, Ensenada, San Vicente; IX Ranchos, Monte, Chascomús, Navarro, Cañuelas, Monsalvo; X Patagones). No coincide con el decreto de 1827 (San Vicente, Luján): no se usa para las bancas.
+- **Galimberti**, *Anuario IEHS* 36(1), 2021, cuadro 7: votantes por partido rural 1815-1830 agrupados en diez secciones (I San Nicolás, San Pedro, Baradero; II Arrecifes, Pergamino, Salto, S. A. de Areco, F. de Areco, Rojas; III Pilar, Exaltación; IV Villa de Luján, Lobos, Guardia de Luján; V San Fernando, Conchas, Morón, Matanza; VI San Isidro; VII Flores; VIII Magdalena, Quilmes, Ensenada; IX San Vicente, Ranchos, Monte, Chascomús, Navarro, Cañuelas, Monsalvo; X Patagones). Es la agrupación de 1815 con los partidos que se sumaron después; no coincide con el decreto de 1827 y no se usa para las bancas. (Corregido el 19-nov-2026: antes decía Luján en la III y San Vicente en la VIII, mal leído del PDF.)
 - Dmitruk 2017 (*Notas de Población*, padrón de 1827): demográfico, sin límites. Catálogo de la Sala de Representantes 1821-1852 (AHPBA, PDF en Drive): sin leer.
 
 ## Selector de listas de la prensa (pedido del usuario, 17-nov-2026)
@@ -83,6 +83,14 @@ En «Por lista», el selector «Lista de la prensa» pinta el mapa, el hemiciclo
 - Voto estimado de una lista de la ciudad: solo la ciudad, con los votos de sus candidatos que salieron electos. Es el piso de la lista (los votos de sus no electos no se publicaron).
 - Lecturas: el «Un Porteño» de la *Gaceta* 1103 tiene 24 nombres (no 21); las dos mitades de la *Gaceta* 1110 son una sola lista de «Unos Porteños» (25 nombres); Manuel H. Aguirre se cuenta como Aguirre de Lajarrota; Bernardo Escalada no se cuenta como electo (nota en el CSV).
 - Al pasar el cursor, la ficha compacta de la sección sale junto al cursor; «Sección» quedó debajo de las barras y «Fuentes y notas» se pliega.
+
+## Póster con la plantilla de los atlas nacionales (pedido del usuario, 17-nov-2026)
+`atlas_1827_poster.html` (y `dataset_1827_poster.json`): la plantilla de los atlas estilo Wikipedia 1999 a escala provincial. Lo arma `poster_1827.py`, que `build_1827.py` llama al final con su geometría y sus datos; el visor `atlas_1827.html` no cambia. Parches a la plantilla tomados de 1874 y del AMBA 2025.
+- Dos modos: **JUNTA** (22 de julio: lista «enemigos del Imperio Brasilero» contra los electos de afuera) y **GOB.** (12 de agosto: Dorrego contra los demás).
+- **Color de cada sección: sus electos**, como en el visor (tono = proporción de los electos de la sección; rayado bicolor si hay uno de cada lado; rayado blanco si falta una banca). No se pinta por voto estimado: fuera de la ciudad solo se publicaron los votos de los ganadores, así que el voto estimado por sección es la proporción de bancas con otro nombre.
+- **Torta y barras: voto popular estimado** del visor (59,95 / 40,05 y 89,61 / 10,39), rotulado. En GOB. es el voto de quienes eligieron a Dorrego, no un voto por Dorrego.
+- Hemiciclo de la Sala (47 bancas) en la columna izquierda, donde los nacionales llevan el mini de provincias. Recuadros: Ciudad y alrededores, y Patagones. Sin emblemas (no hay de época) ni siglas inventadas.
+- Capturas: `img/poster_gan.png` y `img/poster_gob.png` (Edge sin cabeza, `#bare-white-m-<modo>`). No está en el catálogo del sitio ni en `render_transparentes.py`.
 
 ## Patagones con el HGIS
 La sección de Patagones usa la Comandancia de Patagones del HGIS de las Indias (capa 7, OBJECTID 1580, vigente de 1787 a 1808, es decir la de 1806-07), sin la parte del fuerte San José de la península Valdés, abandonado en 1810. El resto del partido de 1869 va como fuera de la frontera.

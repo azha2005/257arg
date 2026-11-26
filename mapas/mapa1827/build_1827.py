@@ -865,3 +865,9 @@ control = {
 }
 (HERE / 'CONTROL_1827.json').write_text(json.dumps(control, ensure_ascii=False, indent=1), encoding='utf-8')
 print(json.dumps(control, ensure_ascii=False))
+
+# Póster con la plantilla de los atlas nacionales (pedido del usuario, 17-nov-2026): atlas_1827_poster.html
+import sys
+sys.path.insert(0, str(HERE))
+import poster_1827
+print(json.dumps(poster_1827.construir(globals()), ensure_ascii=False))
