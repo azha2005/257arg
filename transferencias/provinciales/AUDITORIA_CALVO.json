@@ -1,0 +1,80 @@
+{
+  "sintetico_ponderado_y_centrado": {
+    "objetivo_python": 4.417958183081255e-09,
+    "discrepancia_perdida": 1.7763568394002505e-15,
+    "error_derivada_direccional": 3.877453913503359e-11,
+    "objetivo_independiente": 4.113711645077738e-09,
+    "diferencia_max_celda_pp": 0.0006265471210686879,
+    "error_recuperacion_pp": 0.0006268260959396699
+  },
+  "calvo_2019": {
+    "objetivo_python": 432.01869319224056,
+    "discrepancia_perdida": 2.9103830456733704e-11,
+    "error_derivada_direccional": 3.3086753319366835e-06,
+    "mesas": 92751,
+    "filas_residual_negativo_origen": 22,
+    "filas_residual_negativo_destino": 0,
+    "minimo_residual_origen": -0.14189189189189189,
+    "objetivo_R_reconstruido": 444.199365020007,
+    "masa_con_distinto_destino_pct": 3.7078848731941916
+  },
+  "patagonia": {
+    "chubut_gob2023_dn2025": {
+      "R_sin_covariable": {
+        "objetivo_python": 0.5498219312081696,
+        "discrepancia_perdida": 1.3322676295501878e-15,
+        "error_derivada_direccional": 5.223033117118803e-11,
+        "objetivo_independiente": 0.5498219248542716,
+        "diferencia_max_celda_pp": 0.024940150274160855
+      },
+      "ponderado": {
+        "objetivo_python": 0.11307915654286259,
+        "discrepancia_perdida": 6.661338147750939e-16,
+        "error_derivada_direccional": 4.7335219077737634e-11,
+        "objetivo_independiente": 0.11307888837072289,
+        "diferencia_max_celda_pp": 0.11244068586313896
+      },
+      "residual_margen_calvo_pp": 4.487746905414326,
+      "residual_margen_principal_pp": 0.4319719770729401,
+      "cambio_base_calvo_max_pp": 25.153892265683265
+    },
+    "santacruz_gob2023_dn2025": {
+      "R_sin_covariable": {
+        "objetivo_python": 0.5450473889658503,
+        "discrepancia_perdida": 8.881784197001252e-16,
+        "error_derivada_direccional": 9.239893572488e-11,
+        "objetivo_independiente": 0.5450473656314544,
+        "diferencia_max_celda_pp": 0.01931772342639304
+      },
+      "ponderado": {
+        "objetivo_python": 0.1471465018496807,
+        "discrepancia_perdida": 8.881784197001252e-16,
+        "error_derivada_direccional": 7.526437112437279e-11,
+        "objetivo_independiente": 0.1471459237652507,
+        "diferencia_max_celda_pp": 1.2404732788157617
+      },
+      "residual_margen_calvo_pp": 6.898591613264663,
+      "residual_margen_principal_pp": 0.5136700669307503,
+      "cambio_base_calvo_max_pp": 20.71487624666448
+    },
+    "santacruz_gob2023_dn2025_sublemas": {
+      "R_sin_covariable": {
+        "objetivo_python": 0.5269243427011271,
+        "discrepancia_perdida": 4.440892098500626e-16,
+        "error_derivada_direccional": 4.323144099649401e-11,
+        "objetivo_independiente": 0.5269243364259746,
+        "diferencia_max_celda_pp": 0.026712994531097323
+      },
+      "ponderado": {
+        "objetivo_python": 0.11212518069013847,
+        "discrepancia_perdida": 1.3322676295501878e-15,
+        "error_derivada_direccional": 5.679503395361607e-11,
+        "objetivo_independiente": 0.1121251479788577,
+        "diferencia_max_celda_pp": 0.09378563448430022
+      },
+      "residual_margen_calvo_pp": 8.223374684471422,
+      "residual_margen_principal_pp": 1.5109054393020136,
+      "cambio_base_calvo_max_pp": 20.12303526514233
+    }
+  }
+}

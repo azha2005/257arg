@@ -115,6 +115,8 @@ if __name__=='__main__':
     for folder in ['provinciales2023','provinciales2025','provinciales/circuitos']:
         f=TR/folder/'bases.pkl'
         if f.exists():bases.update(pd.read_pickle(f))
+    import patagonia
+    bases.update(patagonia.bases())
     out=[]
     for k,(a,b,c) in bases.items():
         cached=HERE/'resultados'/k/'resultado.json'

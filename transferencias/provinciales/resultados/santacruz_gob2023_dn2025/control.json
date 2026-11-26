@@ -1,0 +1,124 @@
+{
+  "nombre": "Santa Cruz",
+  "nivel": "circuitos y uniones",
+  "fuente": "https://datos.gob.ar/dataset/dine-resultados-provisionales-elecciones-2023",
+  "nota": "Provisorios DINE. La elección provincial de gobernador se hizo el mismo día que las PASO nacionales. Santa Cruz Puede fue el sublema de Claudio Vidal dentro de Por Santa Cruz.",
+  "id": "santacruz_gob2023_dn2025",
+  "origen": "Gobernador 13/08/2023 · lemas",
+  "foco": [
+    "Por Santa Cruz",
+    "Unión por la Patria"
+  ],
+  "serie": "2023",
+  "destino": "Diputados nacionales 26/10/2025",
+  "base": "padrón de las unidades comparables",
+  "fuente_destino": "https://datos.mininterior.gob.ar/dataset/elecciones_legislativas_2025",
+  "cobertura_provincial": 0.9871125869702719,
+  "cobertura_origen": 0.9871125869702719,
+  "cobertura_destino": 0.9968930967919846,
+  "padron_total_origen": 265608,
+  "padron_total_destino": 271975,
+  "filtro_razon_crecimiento": [
+    0.75,
+    1.33
+  ],
+  "crecimiento_padron_mediano": 1.0179487179487179,
+  "pendientes": [
+    "Solo origen: 04 · 13A",
+    "Solo destino: 12 + 12A + 12B · Bajo Caracoles / Lago Posadas"
+  ],
+  "foco_lado": "origen",
+  "unidades": 35,
+  "categorias_origen": 7,
+  "rango": 7,
+  "condicion": 226.2087545297812,
+  "lambda_": 1e-07,
+  "validacion_cruzada": {
+    "0.001": 0.08608431929596143,
+    "0.0001": 0.05415995130446057,
+    "1e-05": 0.009554197573398798,
+    "1e-06": 0.00734033267632565,
+    "1e-07": 0.007219844932129837
+  },
+  "bootstrap": 200,
+  "intervalo_percentiles": [
+    5,
+    95
+  ],
+  "rmse_pp": 1.8470064495682912,
+  "desviacion_max_margen_destino_pp": 0.5136700669307492,
+  "electores_o_votos_origen": 262185.0,
+  "electores_o_votos_destino": 271130.0,
+  "filas": [
+    {
+      "origen": "Cambia Santa Cruz",
+      "peso": 5.25,
+      "dif_variante_pp": 48.54,
+      "sensibilidad_pp": 78.59,
+      "ancho_intervalo_pp": 63.27,
+      "separacion_pp": 86.15,
+      "no_identificada": true
+    },
+    {
+      "origen": "FIT-U",
+      "peso": 0.63,
+      "dif_variante_pp": 85.56,
+      "sensibilidad_pp": 87.46,
+      "ancho_intervalo_pp": 97.41,
+      "separacion_pp": 77.78,
+      "no_identificada": true
+    },
+    {
+      "origen": "MAS",
+      "peso": 0.09,
+      "dif_variante_pp": 63.99,
+      "sensibilidad_pp": 82.2,
+      "ancho_intervalo_pp": 89.44,
+      "separacion_pp": 72.08,
+      "no_identificada": true
+    },
+    {
+      "origen": "Por Santa Cruz",
+      "peso": 28.68,
+      "dif_variante_pp": 22.55,
+      "sensibilidad_pp": 28.84,
+      "ancho_intervalo_pp": 23.38,
+      "separacion_pp": 25.13,
+      "no_identificada": false
+    },
+    {
+      "origen": "Unión por la Patria",
+      "peso": 27.09,
+      "dif_variante_pp": 28.14,
+      "sensibilidad_pp": 30.48,
+      "ancho_intervalo_pp": 26.92,
+      "separacion_pp": 21.35,
+      "no_identificada": false
+    },
+    {
+      "origen": "Blanco y nulo",
+      "peso": 8.18,
+      "dif_variante_pp": 62.06,
+      "sensibilidad_pp": 75.6,
+      "ancho_intervalo_pp": 93.83,
+      "separacion_pp": 70.25,
+      "no_identificada": true
+    },
+    {
+      "origen": "No votó",
+      "peso": 30.06,
+      "dif_variante_pp": 19.15,
+      "sensibilidad_pp": 59.98,
+      "ancho_intervalo_pp": 37.75,
+      "separacion_pp": 31.59,
+      "no_identificada": true
+    }
+  ],
+  "unidad_conteos": "equivalentes en la base de destino; no son personas observadas",
+  "reservas": [
+    "Inferencia ecológica: resultados territoriales, sin seguimiento individual.",
+    "El bootstrap no mide el sesgo por heterogeneidad territorial ni por cambios de padrón.",
+    "Los márgenes de destino del Sankey son modelados; los observados se muestran aparte.",
+    "Las filas con asterisco no permiten una atribución precisa de destinos."
+  ]
+}

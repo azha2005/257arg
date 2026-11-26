@@ -1,0 +1,123 @@
+{
+  "nombre": "Chubut",
+  "nivel": "localidades y grupos de circuitos",
+  "fuente": "https://datosoficiales.juschubut.gov.ar/data.json",
+  "nota": "Gobernador: definitivo por localidad. Diputados: provisorio DINE, circuitos reunidos a las localidades de 2023. Paso de Indios quedó afuera porque sus mesas de 2025 figuran sin escrutar.",
+  "id": "chubut_gob2023_dn2025",
+  "origen": "Gobernador 30/07/2023",
+  "foco": [
+    "Torres · Juntos por el Cambio",
+    "Treffinger · PLICH"
+  ],
+  "serie": "2023",
+  "destino": "Diputados nacionales 26/10/2025",
+  "base": "padrón de las unidades comparables",
+  "fuente_destino": "https://datos.mininterior.gob.ar/dataset/elecciones_legislativas_2025",
+  "cobertura_provincial": 0.9969720100708077,
+  "cobertura_origen": 0.9969720100708077,
+  "cobertura_destino": 0.9906273838731625,
+  "padron_total_origen": 474242,
+  "padron_total_destino": 485030,
+  "filtro_razon_crecimiento": [
+    0.75,
+    1.33
+  ],
+  "crecimiento_padron_mediano": 1.0100755667506298,
+  "pendientes": [
+    "Solo origen: Paso de Indios"
+  ],
+  "foco_lado": "origen",
+  "unidades": 47,
+  "categorias_origen": 7,
+  "rango": 7,
+  "condicion": 80.32006866573856,
+  "lambda_": 1e-07,
+  "validacion_cruzada": {
+    "0.001": 0.05804839880763258,
+    "0.0001": 0.04340527409442058,
+    "1e-05": 0.009404934333573771,
+    "1e-06": 0.008024105038451036,
+    "1e-07": 0.007756787319742369
+  },
+  "bootstrap": 200,
+  "intervalo_percentiles": [
+    5,
+    95
+  ],
+  "rmse_pp": 1.4883490382466031,
+  "desviacion_max_margen_destino_pp": 0.43197197707294244,
+  "electores_o_votos_origen": 472806.0,
+  "electores_o_votos_destino": 480484.0,
+  "filas": [
+    {
+      "origen": "Torres · Juntos por el Cambio",
+      "peso": 24.77,
+      "dif_variante_pp": 26.33,
+      "sensibilidad_pp": 55.52,
+      "ancho_intervalo_pp": 40.74,
+      "separacion_pp": 35.8,
+      "no_identificada": true
+    },
+    {
+      "origen": "Luque · Arriba Chubut",
+      "peso": 23.51,
+      "dif_variante_pp": 16.34,
+      "sensibilidad_pp": 32.08,
+      "ancho_intervalo_pp": 45.53,
+      "separacion_pp": 22.66,
+      "no_identificada": true
+    },
+    {
+      "origen": "Treffinger · PLICH",
+      "peso": 9.1,
+      "dif_variante_pp": 45.18,
+      "sensibilidad_pp": 52.39,
+      "ancho_intervalo_pp": 61.62,
+      "separacion_pp": 62.33,
+      "no_identificada": true
+    },
+    {
+      "origen": "Saavedra · FIT-U",
+      "peso": 2.96,
+      "dif_variante_pp": 47.41,
+      "sensibilidad_pp": 61.05,
+      "ancho_intervalo_pp": 77.28,
+      "separacion_pp": 86.83,
+      "no_identificada": true
+    },
+    {
+      "origen": "Petersen · GEN",
+      "peso": 1.57,
+      "dif_variante_pp": 63.27,
+      "sensibilidad_pp": 97.76,
+      "ancho_intervalo_pp": 98.77,
+      "separacion_pp": 79.26,
+      "no_identificada": true
+    },
+    {
+      "origen": "Blanco y nulo",
+      "peso": 7.43,
+      "dif_variante_pp": 22.12,
+      "sensibilidad_pp": 34.05,
+      "ancho_intervalo_pp": 54.4,
+      "separacion_pp": 36.45,
+      "no_identificada": true
+    },
+    {
+      "origen": "No votó",
+      "peso": 30.66,
+      "dif_variante_pp": 29.04,
+      "sensibilidad_pp": 38.2,
+      "ancho_intervalo_pp": 41.5,
+      "separacion_pp": 29.16,
+      "no_identificada": true
+    }
+  ],
+  "unidad_conteos": "equivalentes en la base de destino; no son personas observadas",
+  "reservas": [
+    "Inferencia ecológica: resultados territoriales, sin seguimiento individual.",
+    "El bootstrap no mide el sesgo por heterogeneidad territorial ni por cambios de padrón.",
+    "Los márgenes de destino del Sankey son modelados; los observados se muestran aparte.",
+    "Las filas con asterisco no permiten una atribución precisa de destinos."
+  ]
+}

@@ -48,9 +48,18 @@ function render(){let d=current;if(!d)return;matrix=$('variant').value==='calvo'
  function node(i,side){let source=side==='o',names=source?d.rows:d.cols,v=source?rows[i]:cols[i],yy=source?py[i]:qy[i],x=source?x0:x1,h=v*k,name=names[i],flag=source&&d.filas[i].no_identificada;let group=el('g',{tabindex:0,role:'button','aria-label':name,'data-node':side+i,style:'cursor:pointer'});svg.append(group);group.append(el('rect',{x,y:yy,width:nw,height:Math.max(h,.6),fill:color(name),rx:2}));let lines=wrap(name+(flag?' *':'')),ty=yy+h/2-(lines.length-1)*8.5-7,tx=source?x-15:x+nw+15,anchor=source?'end':'start';lines.forEach((s,l)=>group.append(el('text',{x:tx,y:ty+l*17,'text-anchor':anchor,'font-size':14,'font-weight':600,fill:token('chart-ink')},s)));group.append(el('text',{x:tx,y:ty+lines.length*17+2,'text-anchor':anchor,'font-size':12,fill:token('chart-muted')},pct(v/total*100)+' de la base'));let choose=()=>{$('focus').value=side+i;render()};group.addEventListener('click',choose);group.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}});group.append(el('title',{},name+'; '+pct(v/total*100)+' de la base'))}
  sortedRows.forEach(i=>node(i,'o'));sortedCols.forEach(j=>node(j,'d'));
  add('text',{x:45,y:H-57,'font-size':13,fill:token('chart-note')},'* Identificación insuficiente, Las cintas representan hipótesis, sin seguimiento individual.');add('text',{x:45,y:H-32,'font-size':12,fill:token('chart-muted')},`${d.unidades} ${d.nivel}. Base: ${d.base}. Variante: ${$('variant').value==='calvo'?'Calvo sin pesos':'ponderada con validación cruzada'}`);
- $('note').textContent=d.nota;$('fitnote').textContent=`Error medio territorial (RMSE): ${fmt(d.rmse_pp,2)} pp. Máxima diferencia entre margen modelado y observado de destino: ${fmt(d.desviacion_max_margen_destino_pp,2)} pp. Rango del origen: ${d.rango}/${d.rows.length}.`;
- $('sourcelink').replaceChildren();if(d.fuente){let a=document.createElement('a');a.href=d.fuente;a.textContent='Fuente provincial oficial';a.target='_blank';a.rel='noopener';$('sourcelink').append(a)}
+ $('note').textContent=d.nota+(d.fuente_destino?` Cobertura del padrón de destino: ${pct(d.cobertura_destino*100)}.`:'');
+ $('fitnote').textContent=`Ajuste ponderado. Error medio territorial (RMSE): ${fmt(d.rmse_pp,2)} pp. Máxima diferencia entre margen modelado y observado de destino: ${fmt(d.desviacion_max_margen_destino_pp,2)} pp. Rango del origen: ${d.rango}/${d.rows.length}.`;
+ const sources=[[d.fuente,'Fuente provincial oficial'],[d.fuente_destino,'Fuente nacional DINE']].filter(([url])=>url);
+ $('sourcelink').replaceChildren();
+ for(const [url,caption] of sources){
+   if($('sourcelink').childNodes.length)$('sourcelink').append(' · ');
+   let a=document.createElement('a');a.href=url;a.textContent=caption;a.target='_blank';a.rel='noopener';$('sourcelink').append(a)
+ }
  $('downloads').innerHTML=`<a href="resultados/${d.id}/origen_observado.csv">Origen observado</a><a href="resultados/${d.id}/destino_observado.csv">Destino observado</a><a href="resultados/${d.id}/control.json">Controles completos</a>`;
+ if(!$('geografia')&&/^(chubut|santacruz)_gob2023_dn2025/.test(d.id)){
+   const link=document.createElement('a');link.href='PATAGONIA_RADIOS.html#'+d.id;link.textContent='Ver por radio censal';$('downloads').append(link)
+ }
  profile(rows,cols,total);if(location.hash.slice(1)!==d.id)history.replaceState(null,'','#'+d.id)
 }
 function profile(rows,cols,total){let d=current;let pick=selection||'o'+rows.indexOf(Math.max(...rows)),i=+pick.slice(1),source=pick[0]==='o';let raw=source?matrix[i]:matrix.map(r=>r[i]),den=source?rows[i]:cols[i],baseline=source?d.observado_destino:rows.map(v=>v/total*100),names=source?d.cols:d.rows;
@@ -66,5 +75,7 @@ $('pngexport').onclick=()=>{let url=URL.createObjectURL(new Blob([svgText()],{ty
 $('csvexport').onclick=()=>{let esc=s=>'"'+String(s).replace(/"/g,'""')+'"';let text=[['Origen',...current.cols].map(esc).join(';'),...matrix.map((r,i)=>[esc(current.rows[i]),...r.map(v=>v.toFixed(3))].join(';'))].join('\r\n');download(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}),current.id+'_'+$('variant').value+'.csv')};
 document.querySelectorAll('[data-serie]').forEach(b=>b.onclick=()=>loadSeries(b.dataset.serie));$('province').onchange=()=>loadProvince();$('pair').onchange=loadPair;$('focus').onchange=render;$('variant').onchange=render;
 for(const n of['Buenos Aires','CABA','Chaco','Corrientes','Formosa','Jujuy','Misiones','Salta','San Luis','Santa Fe']){let span=document.createElement('span');span.textContent=n+(n==='Formosa'?', pendiente':', datos preparados');if(n==='Formosa')span.className='pending';$('coverage').append(span)}
-let initial=DATA.find(d=>d.id===location.hash.slice(1));loadSeries(initial?(initial.serie||'2023'):'2025',initial?.nombre,initial?.id);
+function loadLink(){let d=DATA.find(d=>d.id===location.hash.slice(1));loadSeries(d?(d.serie||'2023'):'2025',d?.nombre,d?.id)}
+window.addEventListener('hashchange',loadLink);
+loadLink();
 </script></body></html>
