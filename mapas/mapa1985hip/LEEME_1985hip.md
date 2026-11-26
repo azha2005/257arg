@@ -1,6 +1,6 @@
-# Presidenciales hipotéticas de 1985
+# Elecciones presidenciales de Argentina de 1985
 
-Escenario del usuario fechado el 10 de marzo de 1985. No son resultados históricos. Ejecutar `python mapa1985hip/build_1985hip.py` desde la raíz.
+Escenario del usuario fechado el 14 de abril de 1985. El encabezado y el título de la pestaña siguen el molde de los atlas presidenciales de la serie. El subtítulo «14 de abril · deptos. de 1980» indica la fecha del escenario y la cartografía. El atlas abre con fondo blanco. Ejecutar `python mapas/mapa1985hip/build_1985hip.py` desde la raíz.
 
 El atlas reutiliza el HTML y la geometría del atlas histórico de 1985 (departamentos de 1980 y 28 circunscripciones de Capital). No modifica ese atlas ni wikitop.py. Los totales provinciales y nacionales proceden de la copia adjunta `1985_completo.docx`; los perfiles departamentales proceden de las filas partidarias de `mapa1985/dataset_1985.json`, generado con la base de Ernesto de diputados de 1985.
 

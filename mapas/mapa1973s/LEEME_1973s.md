@@ -7,3 +7,7 @@
 - Método, fuentes, unidades incluidas en otras (Apéndice C de Cantón), reparto de «otros» y casos
   particulares: `transcripciones/peronismo/LEEME.md`.
 - Pensado para reemplazar la fuente por los datos del AGN (ver ese LEEME).
+
+## Capital (6-nov-2026)
+
+Las 28 circunscripciones salen del CD de Cantón y Jorrat, *Elecciones en la ciudad*, t. III (2007), con todas las listas observadas, en vez de Lupu y Stokes (que no traen la 21 y estimaban las listas menores). Detalle en `transcripciones/peronismo/LEEME.md`.

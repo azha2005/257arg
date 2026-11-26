@@ -49,7 +49,13 @@ BLOC36={'Concordancia':'CON','UCR Concurrencista (Laprida 147)':'UCRC','Unión C
         'Partido Socialista':'PS','Unión Cívica Radical':'UCR','UCR de Santa Fe':'CON','Demócrata Progresista':'PDP',
         'Otros candidatos':'X_otros','Partido Demócrata Nacional':'CON','Partido Socialista Independiente':'CON',
         'Partido Liberal de Corrientes':'CON','Partido Popular (Jujuy)':'CON','UCR Unificada':'CON',
-        'PDN (Centro Renovación)':'X_pdncr','UCR Federalista (lencinista)':'X_ucrf','UCR de San Luis':'X_ucrsl','Otros':'X_otros'}
+        'PDN (Centro Renovación)':'X_pdncr','UCR Federalista (lencinista)':'X_ucrf','UCR de San Luis':'X_ucrsl','Otros':'X_otros',
+        'Partido Popular':'X_pp','Radical':'X_rad','Salud Pública':'X_salud','Nacional Laborista':'X_lab','Integración Argentina':'X_integ'}
+# Capital 1936 por circunscripción: CD de Cantón y Jorrat, Elecciones en la ciudad, t. III (2007), planilla 50 (CF1936DIV),
+# fuente «Memorias del Ministerio del Interior». Columnas del CD -> rótulos de la tabla de Wikipedia.
+CD36={'UCR':'Unión Cívica Radical','SOCIALISTA':'Partido Socialista','SOCIALISTA INDEPENDIENTE':'Partido Socialista Independiente',
+      'DEMOCRATA NACIONAL C. Renov.':'PDN (Centro Renovación)','PARTIDO POPULAR':'Partido Popular','RADICAL':'Radical',
+      'SALUD PÚBLICA':'Salud Pública','NACIONAL LABORISTA':'Nacional Laborista','INTEG. ARGEN.':'Integración Argentina'}
 # Provincias sin cuadro departamental: tabla provincial de la Wikipedia; se pinta la provincia entera (DATA.solid).
 # P: votos de lista; «Otros» = positivos - listas nombradas; bla = blancos (+ anulados donde la tabla los junta).
 SOLID36={
@@ -65,6 +71,8 @@ SOLID36={
 }
 # Santa Fe y Tucumán: inscriptos y votos totales de la tabla provincial (no hay inscriptos por departamento).
 PROVTOT36={'Santa Fe':dict(vot=263451,ins=316422),'Tucumán':dict(vot=96990,ins=122335)}
+# Capital deja de ser sólida: tiene las 20 circunscripciones del CD (pedido del usuario, 6-nov-2026).
+SOLID36_CAPITAL=SOLID36.pop('Capital Federal')
 
 def load_1936():
     import csv as _csv
@@ -102,6 +110,16 @@ def load_1936():
               'Votos de cada lista = su candidato más votado en la provincia (Busaniche, Leiva, Molinas), como la tabla de Wikipedia.')
         rows.append(dict(prov='Santa Fe',name=d,page=pages[d],book='',ins=None,vot=int(r['votantes']) if r['votantes'] else None,P=P,
             bloc={BLOC36[k]:v for k,v in P.items()},marks=marks,blancos=int(r['blancos']) if r['blancos'] else None,nulos=None,circ=None,fuente=note))
+    cd=defaultdict(dict);nom={}
+    for r in _csv.DictReader((ROOT/'datos/canton_ciudad/cd_largo.csv').open(encoding='utf-8-sig')):
+        if r['n']=='50' and r['valor']!='':
+            k=int(r['unidad_num']);cd[k][r['columna']]=int(float(r['valor']));nom[k]=r['unidad']
+    for k in sorted(cd):
+        c=cd[k];P={lab:c[col] for col,lab in CD36.items() if col in c}
+        note=('Cantón y Jorrat, Elecciones en la ciudad, t. III (2007), CD, planilla 50 (CF1936DIV), según las Memorias del Ministerio del Interior. '
+              'El CD no trae blancos ni anulados por circunscripción de 1936; la diferencia entre votantes y listas no se atribuye.')
+        rows.append(dict(prov='Capital Federal',name=nom[k],page='',book='',ins=c.get('INSCRIPTOS'),vot=c.get('VOTANTES'),P=P,
+            bloc={BLOC36[x]:v for x,v in P.items()},marks={},blancos=None,nulos=None,circ=k,fuente=note))
     return rows
 
 def load(y):

@@ -118,6 +118,46 @@ def lupu_stokes(key, reparto=None, colmap=None):
         elif resto > 0:
             rec['parties'].append(('Otros (sin desagregar)', resto, None)); rec['bloc']['OTR'] += resto
         out[(prov, str(r.department))] = rec
+    if key in CD73:
+        for k in [k for k in out if k[0] == 'Capital Federal']: del out[k]
+        out.update(cd_capital(key))
+    return out
+
+
+# ---------------------------------------------------------------- Capital 1973 desde el CD de Cantón y Jorrat
+# Lupu-Stokes no trae la circunscripción 21 y en Capital solo distingue FREJULI y UCR (coinciden con el CD en las otras 27).
+# El CD (Elecciones en la ciudad, t. III, 2007) trae todas las listas observadas: se usa para las 28 (pedido del usuario, 6-nov-2026).
+CD73 = {'1973': ('72', 'Actas de los escrutinios del Ministerio del Interior', {
+            'FREJULI': ('FREJULI (Cámpora)', 'FJL'), 'UCR': ('UCR (Balbín)', 'UCR'),
+            'ALIANZA POPULAR FEDERALISTA': ('Alianza Popular Federalista', 'APF'), 'ALIANZA POPULAR REVOLUCIONARIA': ('Alianza Popular Revolucionaria', 'APR'),
+            'ALIANZA NUEVA FUERZA': ('Nueva Fuerza', 'NF'), 'PARTIDO SOCIALISTA DEMOCRÁTICO': ('Partido Socialista Democrático', 'PSD'),
+            'ALIANZA REPUBLICANA FEDERAL': ('Alianza Republicana Federal', 'ARF'), 'SOCIALISTA DE LOS TRABAJADORES': ('Partido Socialista de los Trabajadores', 'PST'),
+            'FRENTE DE IZQUIERDA POPULAR': ('Frente de Izquierda Popular', 'FIP')}),
+        '1973s': ('74', 'La Nación, 28, 29 y 30 de septiembre de 1973; varones + mujeres', {
+            'FREJULI': ('FREJULI (Perón)', 'FJL'), 'FRENTE IZQUIERDA POPULAR': ('Frente de Izquierda Popular', 'FJL'),
+            'U.C.R': ('UCR (Balbín)', 'UCR'), 'ALIANZA POPULAR FEDERALISTA': ('Alianza Popular Federalista', 'APF'),
+            'SOCIALISTA DE LOS TRABAJADORES': ('Partido Socialista de los Trabajadores', 'PST')})}
+
+
+def cd_capital(key):
+    import csv
+    n, fuente, cols = CD73[key]
+    cel = defaultdict(lambda: defaultdict(float))
+    for r in csv.DictReader(open(os.path.join(ROOT, 'datos', 'canton_ciudad', 'cd_largo.csv'), encoding='utf-8-sig')):
+        if r['n'] == n and r['valor'] != '':
+            cel[int(r['unidad_num'])][r['columna']] += float(r['valor'])   # 1973s: varones + mujeres
+    out = OrderedDict()
+    for u in sorted(cel):
+        c = cel[u]
+        rec = dict(ins=int(c['ELECTORES']) if 'ELECTORES' in c else None, vot=int(c['VOTANTES']) if 'VOTANTES' in c else None,
+                   bla=int(c.get('BLANCOS', 0) + c.get('BLANCO', 0)), nul=int(c.get('NULOS', 0) + c.get('IMPUGNADOS', 0) + c.get('RECURRIDOS', 0)),
+                   parties=[], bloc=defaultdict(int), imput=False, cargo='pres', est=False, dcode=None,
+                   nota='Capital: CD de Cantón y Jorrat, Elecciones en la ciudad, t. III (2007), planilla %s (%s), con todas las listas.' % (n, fuente))
+        for col, (nm, b) in cols.items():
+            v = int(c.get(col, 0))
+            if v: rec['parties'].append((nm, v, b)); rec['bloc'][b] += v
+        rec['tot'] = sum(v for _, v, _ in rec['parties']) + rec['bla'] + rec['nul']
+        out[('Capital Federal', str(u))] = rec
     return out
 
 

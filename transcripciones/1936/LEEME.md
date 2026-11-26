@@ -1,5 +1,17 @@
 # Fuentes para 1936 (diputados nacionales, 1 de marzo de 1936)
 
+## Búsqueda posterior de anexos y legajos, 6-nov-2026
+
+Ver [LEGAJOS_BUSQUEDA_20261106.md](LEGAJOS_BUSQUEDA_20261106.md): diez expedientes adicionales de 1937–1941, 64 páginas, y seguimiento de remisiones de 1936. No se recuperó una nueva planilla territorial. Se identificaron el legajo bonaerense de planillas (38-OV-1936), la copia numérica y las actas de **748 mesas** de Entre Ríos (30-OV-1936), y el libro cordobés que comprende **1936/1937/1938/1940**, devuelto con el **canasto E.I. 6823** el 20-feb-1941 (7-AA-1941). Los libros no están en esos PDF. Búsquedas y control separados del lote anterior; borrador de consulta archivística sin enviar.
+
+## Ampliación HCDN del 6-nov-2026
+
+**Análisis posterior:** tres subagentes Terra6.1 con esfuerzo bajo sondearon los56PDF/460páginas y el principal cotejó los hallazgos centrales. Ver [INFORME.md](analisis_nuevos_20261106/INFORME.md): cuadro bonaerense de mesas anuladas por partido/causa/fecha (294½-D,pp86–87), declaración del PC de votar candidatos socialistas (72-P,p7), tres legajos de actas de Rosario (65-AA,p3) y controversia sobre41inscriptos de Peyrano (835-P,p3). No es una transcripción integral ni una nueva serie completa de votos.
+
+Se descargaron **56 PDF nuevos (460 páginas, 517 MB)**; la colección local suma **230 PDF**. Se reunieron 614 fichas del catálogo y se seleccionaron 181 electorales/antecedentes, por alcance confirmado por el usuario: 157 tienen PDF local y 24 no muestran PDF enlazado. Todos los 44 enlaces nuevos de esa selección se recuperaron. Los doce faltantes pequeños iniciales también quedaron descargados y revisados en sus 32 páginas.
+
+Ver [DESCARGAS_HCDN_20261106.md](DESCARGAS_HCDN_20261106.md), el inventario electoral, el índice de nuevos PDF y la lista de pendientes. Destacan el **294½-D (112 páginas, anexo de la Orden del Día3 sobre Buenos Aires)** y las series **P/PE/AA**, ausentes del primer barrido D/OV. Los hallazgos son fuentes y localizadores: no se incorporaron nuevos resultados al atlas. Las afirmaciones sobre cobertura y omisiones del relevamiento anterior que sigue deben leerse con esta ampliación.
+
 ## Transcripción iniciada el 5-nov-2026
 
 El relevamiento de fuentes que sigue se conserva como registro del sondeo previo. La lectura visual posterior precisó lo siguiente:

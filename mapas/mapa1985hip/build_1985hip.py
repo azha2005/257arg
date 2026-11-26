@@ -87,7 +87,7 @@ tot=[sum(v[k] for v in targets.values()) for k in range(8)]
 wins=collections.Counter(r.get('w') for r in unit)
 ranking=sorted(range(4),key=lambda k:-tot[k]); pos=sum(tot[:4])
 nat=dict(cands=[dict(code=codes[k],votes=tot[k],pct=round(tot[k]*100/pos,2)) for k in ranking if wins[codes[k]]],slices=[dict(code=codes[k],v=tot[k]) if wins[codes[k]] else dict(fill=colors[k],v=tot[k]) for k in ranking],partp=round(100*tot[6]/tot[7],2),metrics=rec(tot)['metrics']+[['En blanco',fmt(tot[4])],['Anulados',fmt(tot[5])]])
-note='SIMULACIÓN · 10 de marzo de 1985. Totales provinciales: documento aportado. Distribución territorial: votos legislativos reales de 1985 agrupados según el escenario y ajustados por candidatura y provincia. No son resultados históricos.'
+note='SIMULACIÓN · 14 de abril de 1985. Totales provinciales: documento aportado. Distribución territorial: votos legislativos reales de 1985 agrupados según el escenario y ajustados por candidatura y provincia. No son resultados históricos.'
 modes=[dict(id='gan',tile='GANÓ',note=note,units=unit,prov=prov,national=nat,legend={})]
 for k,c in enumerate(codes):
     edges=[0,1,2,3,5,10,20] if k==3 else [0,10,20,30,40,50,60]
@@ -103,13 +103,15 @@ for mode in modes:
         ref=mode['prov']['Tierra del Fuego']
         mode['units'][i]={k:v for k,v in ref.items() if k in ('w','q','fill')}
         mode['units'][i].update(lines=[],metrics=[],note='Color de referencia: resultado provincial de Tierra del Fuego. No se asignan ni suman votos propios a las Malvinas.')
-base.update(slug='presidenciales_1985_hipoteticas',title='Elecciones presidenciales de Argentina de',modes=modes,sets={'1':dict(label='1985',subtitle='Hipotético · 10 de marzo')})
+base.update(slug='presidenciales_1985_hipoteticas',title='Elecciones presidenciales de Argentina de',modes=modes,sets={'1':dict(label='1985',subtitle='14 de abril · deptos. de 1980')})
 payload=json.dumps(base,ensure_ascii=False,separators=(',',':'))
 (HERE/'dataset_1985hip.json').write_text(payload,encoding='utf8')
 html=(ROOT/'mapa1985/atlas_1985.html').read_text(encoding='utf8')
 html,n=re.subn(r'const DATA=.*?;\n',lambda m:'const DATA='+payload+';\n',html,count=1)
 assert n==1
-html=html.replace('<title>Elecciones legislativas 1985</title>','<title>1985 · Presidenciales hipotéticas</title>')
+html=html.replace('<title>Elecciones legislativas 1985</title>',f"<title>{base['title']} {base['year']}</title>")
+html=html.replace('<body data-bg="black">','<body data-bg="white">',1)
+html=html.replace('Fondo: negro</button>','Fondo: blanco</button>',1)
 # el título presidencial es más largo que el legislativo y las cinco pestañas tapaban la caja del año: se comprime hasta dejarla libre
 TL_OLD='const tl=Math.min(1088,Math.round(1088*title.length/41));'
 assert html.count(TL_OLD)==1
