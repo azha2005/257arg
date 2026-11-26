@@ -48,11 +48,17 @@ if __name__ == "__main__":
     for q in range(150000, 400000, 50):
         if sum(reparto(q, False).values()) == 257: sin_gar = q; break
     r257s = reparto(sin_gar, False) if sin_gar else {}
+    # MMP aleman con tamano fijo (13-nov-2026): 120 distritos uninominales (47 %, como 299 de 630) repartidos
+    # entre provincias en proporcion a sus bancas (restos mayores), asi cada provincia elige ~47 % en distritos
+    cuota = {d: 120 * r257s[d] / 257 for d in r257s}
+    mmp = {d: max(1, int(c)) for d, c in cuota.items()}
+    for d in sorted(cuota, key=lambda d: -(cuota[d] - int(cuota[d])))[:120 - sum(mmp.values())]: mmp[d] += 1
+    assert sum(mmp.values()) == 120
     with open(os.path.join(OUT, "reparto.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["distrito", "provincia", "censo2022", "actual", "literal_161000", "c257_garantia", "c257_sin_garantia"])
+        w.writerow(["distrito", "provincia", "censo2022", "actual", "literal_161000", "c257_garantia", "c257_sin_garantia", "c120_mmp"])
         for d, (nom, p) in CENSO.items():
-            w.writerow([d, nom, p, ACTUAL[d], lit[d], r257[d], r257s.get(d, "")])
+            w.writerow([d, nom, p, ACTUAL[d], lit[d], r257[d], r257s.get(d, ""), mmp[d]])
     print("censo total", sum(p for _, p in CENSO.values()))
     print("literal:", sum(lit.values()), "| 257 con garantia: cociente", q257, sum(r257.values()),
           "| sin garantia: cociente", sin_gar, sum(r257s.values()))

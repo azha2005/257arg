@@ -103,7 +103,8 @@ if Y==1936:
           'Departamentos: actas de las Juntas Escrutadoras de Tucumán (expediente 26-OV-1936) y Santa Fe (29-OV-1936) de la Cámara de Diputados; '
           'Cantón no publica 1936 por departamento. Cada lista cuenta los votos de su candidato más votado en la provincia, como la Wikipedia. '
           'En Trancas (Tucumán) los nulos y blancos están extrapolados del residuo provincial; las listas son lecturas. '
-          'Las otras nueve provincias que votaron, sin cuadro departamental, se pintan enteras con su total provincial de la Wikipedia; '
+          'Capital Federal por circunscripción: CD de Cantón y Jorrat, Elecciones en la ciudad, t. III (2007), planilla 50 (Memorias del Ministerio del Interior). '
+          'Las otras ocho provincias que votaron, sin cuadro departamental, se pintan enteras con su total provincial de la Wikipedia; '
           'Catamarca, La Rioja, Salta y San Juan no renovaron diputados. Concordancia = PDN, UCR de Santa Fe, UCR Unificada, Partido Liberal de Corrientes, '
           'Partido Socialista Independiente, Partido Popular de Jujuy y aliados, como el «Total Concordancia» del artículo. Geometría de 1914. ')
 if Y in (1937,1940):

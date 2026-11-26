@@ -13,6 +13,8 @@ def verificar_datos():
  bases={}
  for folder in ['provinciales2023','provinciales2025','provinciales/circuitos']:
   bases.update(pd.read_pickle(HERE.parent/folder/'bases.pkl'))
+ import patagonia
+ bases.update(patagonia.bases())
  assert len(data)==len(bases) and len(data)>=25
  checks=[]
  for d in data:

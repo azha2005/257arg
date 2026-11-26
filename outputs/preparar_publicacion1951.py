@@ -1,7 +1,7 @@
 from pathlib import Path
 import shutil
 ROOT=Path(__file__).resolve().parent.parent
-DEST=ROOT/'scratch_publicar_1951'
+DEST=ROOT/'_local'/'scratch'/'scratch_publicar_1951'
 assert (DEST/'.git').is_file()
 files=['comun/wikitop.py','comun/render_transparentes.py','comun/logos_ras_excepciones.json','sitio/catalogo.py',
        'sitio/miniaturas/mapa1951__atlas_1951.webp','sitio/miniaturas/mapa1951__atlas_1951_claro.webp']

@@ -153,6 +153,8 @@ def prepare(y,U,norm):
         if p in TERR or p in NO_ELECCION[y]:prov_rec[p]=dict(fill=GREY_T,lines=[],note='Sin elección nacional propia o sin renovación de diputados.');continue
         if not rr:prov_rec[p]=dict(fill=GREY_N,lines=[],note='Pendiente: sin tabla departamental publicada por Cantón.');continue
         a=analysis(rr);prov_an[p]=a
+        if y==1936 and p=='Capital Federal':
+            prov_rec[p]=rec(a,'Suma de las 20 circunscripciones del CD de Cantón y Jorrat (planilla 50, Memorias del Ministerio del Interior).');continue
         if y==1936:
             a.update(PROVTOT36[p]);prov_rec[p]=rec(a,'Suma de los departamentos del acta de la Junta Escrutadora (HCDN); inscriptos y votantes de la tabla provincial de Wikipedia.')
             continue

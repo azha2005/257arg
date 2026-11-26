@@ -207,5 +207,32 @@ mapas/superficiePBA2025/locales_superficie.csv
 
 analisis/uninominal/radios_elecciones.pkl
 analisis/uninominal/cola_*_log.txt
-# planillas originales del CD de Cantón y Jorrat (material de terceros)
+
+# Descarga completa del HGIS de las Indias (1,8 GB): queda local, se versiona solo el recorte
+geometria/hgis_indias/descarga/
+mapas/mapa1815/geom_cache.pkl
+mapas/mapa1816/cobertura_cache.pkl
+
+# --- Orden del 26-nov-2026 ---------------------------------------------------
+# Material local de la raíz: logs, scratch_*, borradores privados, zips, videos (ver _local/LEEME.md)
+_local/
+# fuentes/: entran notas, scripts, índices y manifiestos; el material bajado (OCR, páginas, recortes) queda local
+fuentes/**/*.txt
+fuentes/**/*.tsv
+fuentes/**/*.png
+fuentes/**/*.html
+fuentes/**/*.htm
+fuentes/**/*.js
+# Editor uninominal: copias armadas y revisiones; el sitio vive en su propio repo (azha2005/editor257)
+outputs/editor_uninominal/
+outputs/editor_uninominal_nacional/
+outputs/editor_uninominal_subir/
+outputs/editor257_*/
+# Escaneos de terceros (Primera Plana) y el CD de Cantón y Jorrat: quedan locales, se citan en cada LEEME
+analisis/encuestas_primera_plana/fuentes/
+geometria/circunscripciones1954_caba/primera_plana_312_p58.png
 datos/canton_ciudad/cd/
+# El KML es el mismo contenido que el KMZ
+geometria/partidos_pba_max_detalle.kml
+analisis/uninominal/plan_*_log.txt
+*.lnk

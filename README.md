@@ -173,7 +173,7 @@ Cada `LEEME_<AÑO>.md` detalla las fuentes, la cobertura y las decisiones de ese
 | PDFs, escaneos y páginas de Cantón, de los expedientes de la HCDN y de los diarios | Fuentes primarias pesadas; cada LEEME indica de dónde se bajaron. |
 | `*.pkl` de caché (`units_*.pkl`, `agregado*.pkl`, mesas por circuito) | Se regeneran al correr los builds. |
 | PNG de los modos (`png_*`, `mapas/*/img/`) y paquetes de Commons (`commons/<año>/subir/`) | Salidas regenerables. |
-| Videos (`salta_desmembramiento/`, `video_atlas*`) | Proyectos aparte, con `node_modules` y mp4 de cientos de MB. |
+| Videos (`_local/videos/`: `salta_desmembramiento`, `video_atlas*`) | Proyectos aparte, con `node_modules` y mp4 de cientos de MB. |
 | Borradores de correo y transcripciones de conversaciones | Privados. |
 
 ## Licencia

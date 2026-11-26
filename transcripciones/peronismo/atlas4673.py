@@ -336,7 +336,8 @@ for i, u in enumerate(U):
                       "(Tamborini 17.784, Perón 15.576) y la UD ganó los 10 electores de San Luis. Se dejan las cifras como las publica Cantón.")
     if NOTE_SIN_LUGAR.get((p, u["name"])): extras.append(NOTE_SIN_LUGAR[(p, u["name"])])
     if d.get("est"): extras.append(EST_NOTE)
-    if LS and NOTAS_LS.get(p): extras.append("Provincia: " + "; ".join(NOTAS_LS[p]) + ".")
+    if d.get("nota"): extras.append(d["nota"])
+    elif LS and NOTAS_LS.get(p): extras.append("Provincia: " + "; ".join(NOTAS_LS[p]) + ".")
     if not d["parties"]:
         unit_rec[i] = dict(lines=[], fill=GREY_NE if p in C["noeleccion"] else GREY_SD,
                            note="%s trae la fila «%s» sin cifras." % (SRC_NAME, n) + (" " + " ".join(extras) if extras else "")); continue

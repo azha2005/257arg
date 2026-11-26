@@ -302,9 +302,9 @@ def _boot_task(args):
     return S
 
 
-def main(y0, y1, out=None):
+def main(y0, y1, out=None, *, preparado=None):
     out = out or os.path.join(HERE, "%s_%s" % (y0, y1)); os.makedirs(out, exist_ok=True)
-    A, B, XA, YB, w, rows, cols, ctl = prepare(y0, y1)
+    A, B, XA, YB, w, rows, cols, ctl = prepare(y0, y1) if preparado is None else preparado
     if ctl.get("correspondencias"):
         pd.DataFrame(ctl["correspondencias"]["registros"]).to_csv(os.path.join(out, "correspondencias.csv"), index=False, encoding="utf-8-sig")
     pool = ProcessPoolExecutor(WORKERS)
@@ -326,12 +326,10 @@ def main(y0, y1, out=None):
         lam = LAMBDA
     ctl["lambda"] = lam
 
-    def prov(Xp, Yp, wp, Vp):
-        Bp = fit_prov(Xp, Yp, lam * len(wp), wp, g0)
-        return Bp * Vp[:, None]
-
     provs = A.index.get_level_values(0).unique()
-    parts = {d: prov(XA.loc[d].values, YB.loc[d].values, w.loc[d].values, V.loc[d].sum().values) for d in provs}
+    models = {d: fit_prov(XA.loc[d].values, YB.loc[d].values, lam * len(w.loc[d]), w.loc[d].values, g0)
+              for d in provs}
+    parts = {d: models[d] * V.loc[d].sum().values[:, None] for d in provs}
     M = sum(parts.values())
     mat = pd.DataFrame(M, index=rows, columns=cols)
     mat.round().astype(int).to_csv(os.path.join(out, "matriz_votos.csv"), encoding="utf-8-sig")
@@ -354,7 +352,11 @@ def main(y0, y1, out=None):
     pd.DataFrame(iv).to_csv(os.path.join(out, "intervalos.csv"), index=False, encoding="utf-8-sig")
 
     # Controles: ajuste de las marginales y distancia entre la variante principal y la de Calvo.
-    pred = (XA.values @ (M / M.sum(1, keepdims=True)))
+    pred = np.empty_like(YB.values)
+    districts = XA.index.get_level_values(0)
+    for d, model in models.items():
+        mask = districts == d
+        pred[mask] = XA.values[mask] @ model
     ctl.update(rmse_destino_pp=float(np.sqrt(np.average(((pred - YB.values) * 100) ** 2, axis=0, weights=w)).mean()),
                votos_distintos_vs_calvo=int(np.abs(M - calvo.values).sum() / 2), votos_total=int(M.sum()),
                marginal_origen=A.sum().astype(int).to_dict(), marginal_destino=B.sum().astype(int).to_dict(),

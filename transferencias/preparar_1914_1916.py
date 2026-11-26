@@ -58,7 +58,7 @@ def geography_evidence(prov,name):
 def main():
     OUT.mkdir(exist_ok=True)
     sources=['transcripciones/busqueda1914/datos_1914_depto.csv','transcripciones/1916dip/canton_diputados_1916/celdas_1916.csv',
-             'transcripciones/1916dip/canton_diputados_1916/cotejo_lupu_1916.csv','mapas/mapa1914/build_1914.py','mapas/mapa1916dip/build_1916.py','DTS 47_Cacopardo_1967.pdf']
+             'transcripciones/1916dip/canton_diputados_1916/cotejo_lupu_1916.csv','mapas/mapa1914/build_1914.py','mapas/mapa1916dip/build_1916.py','fuentes/DTS 47_Cacopardo_1967.pdf']
     lab=literal('mapas/mapa1914/build_1914.py','LAB')
     accompany=literal('mapas/mapa1914/build_1914.py','ACOMP')
     code16=literal('mapas/mapa1916dip/build_1916.py','CODE')

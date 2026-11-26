@@ -1,0 +1,351 @@
+<style>
+#geografia {margin:1.2rem 0}
+.geo-layout {display:grid;grid-template-columns:minmax(0,1.9fr) minmax(245px,1fr);gap:1rem}
+.geo-frame {position:relative;min-width:0;background:#e8eef0;border:1px solid #d7dfe2;border-radius:8px}
+#geomap {width:100%;height:clamp(340px,52vh,600px);display:block;touch-action:none;color:#284d5b}
+#geomap .radio,#geomap .circuit {stroke:#8eacab;stroke-width:.5;vector-effect:non-scaling-stroke;cursor:pointer}
+#geomap .radio:hover,#geomap .radio.active,#geomap .circuit.active,#geomap .circuit[data-available]:hover {fill:#e09d55;stroke:#8e4a21;stroke-width:1.1}
+#geomap .local {fill:#293b59;stroke:white;stroke-width:.7;vector-effect:non-scaling-stroke}
+.geo-zoom {position:absolute;right:.65rem;top:.65rem;display:flex;gap:.3rem}
+.geo-zoom button {padding:.24rem .58rem;background:#fff;color:#172c3b}
+.geo-side {display:flex;flex-direction:column;gap:.8rem;min-width:0}
+.geo-side h2,.geo-side p {margin:0}
+.geo-side label {display:flex;flex-direction:column;gap:.32rem}
+.geo-side .local-check {flex-direction:row;align-items:center}
+.geo-side input[type=search] {width:100%;padding:.5rem .65rem;border:1px solid #9baeb6;border-radius:5px;color:#182a37;background:#fff;font:inherit}
+.geo-side a {width:fit-content}
+#georadio-form {display:flex;gap:.4rem}
+#georadio-form button {padding:.4rem .7rem}
+#georadio-form[hidden] {display:none}
+.geo-level {display:flex;gap:.35rem;flex-wrap:wrap}
+.geo-level button {padding:.42rem .65rem;color:#284d5b}
+.geo-level button[aria-pressed=true] {background:#284d5b;color:white}
+#abstention-note {margin:0 0 1rem;font-variant-numeric:tabular-nums}
+#abstention-note p {margin:.3rem 0}
+#resultado-electoral {margin:0 0 1rem}
+#resultado-electoral h2 {font-size:1.05rem;margin:0 0 .35rem}
+#resultado-electoral p {margin:.35rem 0}
+#resultado-electoral details {margin-top:.6rem}
+#resultado-electoral td,#resultado-electoral th {padding:.36rem .55rem}
+#geosummary {overflow-wrap:anywhere}
+.geo-legend {display:flex;gap:.55rem;align-items:center;font-size:.8rem;color:#495761;margin:.5rem 0 0}
+.geo-legend span {width:13px;height:13px;display:inline-block;background:#77a5ad;border-radius:2px}
+.geo-legend span:nth-of-type(2) {background:#eee6d5}
+@media (max-width:760px) {.geo-layout {grid-template-columns:1fr}.geo-side {grid-row:1} #geomap {height:380px}}
+</style>
+<section id="geografia" class="panel">
+  <div class="geo-layout">
+    <div>
+      <div class="geo-frame">
+        <svg id="geomap" role="img" aria-label="Mapa electoral"></svg>
+        <div class="geo-zoom">
+          <button type="button" id="geo-closer" aria-label="Acercar">+</button>
+          <button type="button" id="geo-farther" aria-label="Alejar">−</button>
+          <button type="button" id="geo-reset">Provincia</button>
+        </div>
+      </div>
+      <p class="geo-legend"><span></span><strong id="geo-covered"></strong> <span></span>Sin datos comparables</p>
+    </div>
+    <div class="geo-side">
+      <h2>Geografía del Sankey</h2>
+      <div class="geo-level" role="group" aria-label="Unidad geográfica">
+        <button type="button" data-geo-mode="circuito" aria-pressed="true">Circuitos electorales</button>
+        <button type="button" data-geo-mode="radio" aria-pressed="false">Radios censales</button>
+      </div>
+      <p class="subtle" id="geo-explanation"></p>
+      <label>Ámbito electoral<select id="geoarea"></select></label>
+      <label for="georadio" id="georadio-label">Código de radio censal 2022</label>
+      <form id="georadio-form"><input type="search" id="georadio" list="georadios" placeholder="Ej. 780141111"><datalist id="georadios"></datalist><button type="submit">Ver</button></form>
+      <label class="local-check"><input type="checkbox" id="geo-locales"> Mostrar locales de votación 2025</label>
+      <p id="geosummary" class="subtle" aria-live="polite"></p>
+      <p><a href="RADIOS_PATAGONIA.md">Método y fuentes</a> · <a href="INDICE.html">Visor provincial</a></p>
+    </div>
+  </div>
+</section>
+<section id="resultado-electoral" class="panel">
+  <h2 id="resultado-titulo">Diputados nacionales 2025</h2>
+  <p id="resultado-ganador" aria-live="polite"></p>
+  <p id="resultado-fuente" class="subtle"></p>
+  <details><summary>Votos y porcentajes por lista</summary>
+    <table><thead><tr><th>Lista</th><th>Votos</th><th>% de positivos</th></tr></thead><tbody id="resultado-listas"></tbody></table>
+  </details>
+</section>
+<div id="abstention-note" class="panel">
+  <label>Base del Sankey <select id="turnout-mode"><option value="padron">Padrón completo</option><option value="votantes">Subconjunto que votó ambas veces (estimado)</option></select></label>
+  <p id="turnout-observed" aria-live="polite"></p>
+  <p id="turnout-method" class="subtle"></p>
+</div>
+<script>
+const GEO=__GEO__;
+const baseRender=render;
+const baseColor=color;
+color=(name,side)=>current?.colores?.[side]?.[name]||baseColor(name);
+const svgMap=$('geomap');
+let geoBase=null, geodata=null, geoBox=[], geoFull=[], geoScale='', geoValue='';
+let geoByCode=new Map(), geoPaths=new Map(), pinGroup=null;
+let geoMode='circuito';
+let drag=null, suppressClick=false;
+const sum=row=>row.reduce((a,b)=>a+b,0);
+const party=name=>name!=='No votó'&&name!=='Blanco y nulo';
+const percent2=value=>fmt(value,2)+' %';
+
+function resultPanel(d, observed, local, estimated){
+  const votes=local?Object.fromEntries(d.cols.map((c,i)=>[c,observed[i]])):d.definitivo.votos;
+  const ranked=Object.entries(votes).filter(([c])=>party(c)).sort((a,b)=>b[1]-a[1]);
+  const total=local?sum(ranked.map(([,v])=>v)):d.definitivo.total;
+  $('resultado-titulo').textContent='Diputados nacionales 2025 · '+(estimated?'reparto por radio':local?'provisorio territorial':'definitivo provincial');
+  $('resultado-ganador').textContent=ranked.slice(0,2).map(([c,v])=>c+' '+percent2(100*v/total)).join(' · ');
+  const body=$('resultado-listas');
+  body.replaceChildren();
+  for(const [name,votes] of ranked){
+    const tr=body.insertRow(), nameCell=tr.insertCell();
+    const sw=document.createElement('span');
+    sw.className='swatch';
+    sw.style.background=d.colores.d[name];
+    nameCell.append(sw,document.createTextNode(label(name)));
+    tr.insertCell().textContent=fmt(votes,estimated?1:0);
+    tr.insertCell().textContent=percent2(100*votes/total);
+  }
+  const src=$('resultado-fuente');
+  src.textContent=local?(estimated?'Composición asignada a partir del provisorio territorial.':'Provisorio DINE del ámbito seleccionado.'):
+    'Las cintas usan el provisorio de los ámbitos comparables.';
+  if(!local){
+    const a=document.createElement('a');
+    a.href=d.definitivo.fuente;a.target='_blank';a.rel='noopener';a.textContent='Acta del escrutinio definitivo';
+    src.append(' ',a);
+  }
+}
+
+function nodeShares(names, observed, conditional){
+  if(conditional)return [];
+  const positive=sum(observed.filter((_,i)=>party(names[i])));
+  const total=sum(observed);
+  return names.map((c,i)=>party(c)
+    ?(positive?percent2(100*observed[i]/positive):'Sin votos positivos')
+    :percent2(100*observed[i]/total)+' del padrón');
+}
+
+function boundsOf(boxes) {
+  let xmin=Infinity,ymin=Infinity,xmax=-Infinity,ymax=-Infinity;
+  for (const [x,y,w,h] of boxes) {
+    xmin=Math.min(xmin,x); ymin=Math.min(ymin,y); xmax=Math.max(xmax,x+w); ymax=Math.max(ymax,y+h);
+  }
+  if (!Number.isFinite(xmin)) return geoFull;
+  const pad=Math.max(xmax-xmin,ymax-ymin)*.1+.08;
+  return [xmin-pad,ymin-pad,xmax-xmin+2*pad,ymax-ymin+2*pad];
+}
+
+function setView(box) {
+  geoBox=box;
+  svgMap.setAttribute('viewBox',box.join(' '));
+  for(const circle of pinGroup?.children||[]) circle.setAttribute('r',String(Math.max(box[2],box[3])/215));
+}
+
+function mapData(d) {
+  const key=d.id.replace(/_sublemas$/,'');
+  geodata=GEO[key];
+  geoBase=d;
+  geoScale=''; geoValue='';
+  $('georadio').value='';
+  $('georadio').setCustomValidity('');
+  $('georadio').placeholder=d.nombre==='Santa Cruz'?'Ej. 780141111':'Ej. 260211518';
+  const areas=Object.keys(d.territorio).map(k=>[k,geodata.areas[k]||k]);
+  areas.sort((a,b)=>a[1].localeCompare(b[1],'es'));
+  options('geoarea',[['','Provincia entera'],...areas],'');
+  geoFull=geodata.viewbox;
+  geoByCode=new Map(geodata.radios.map(r=>[r[0],r]));
+  const list=$('georadios');
+  list.replaceChildren(...geodata.radios.map(r=>{
+    const o=document.createElement('option');
+    o.value=r[0];
+    return o;
+  }));
+  drawMap();
+}
+
+function drawMap() {
+  const radios=geoMode==='radio';
+  svgMap.setAttribute('aria-label',radios?'Mapa de radios censales':'Mapa de circuitos y ámbitos electorales');
+  $('georadio-label').style.display=radios?'':'none';
+  $('georadio-form').hidden=!radios;
+  $('geo-covered').textContent=radios?'Con reparto estimado':'Con resultados comparables';
+  $('geo-explanation').textContent=radios
+    ?'Elegí un radio para ver el reparto estimado dentro de su ámbito.'
+    :geoBase.nombre==='Chubut'
+      ?'Los circuitos se agrupan por localidad cuando el definitivo de gobernador solo publica ese total.'
+      :'Elegí un circuito. Las subdivisiones se reúnen cuando el cruce requiere una unidad común.';
+  geoPaths=new Map();
+  svgMap.replaceChildren();
+  const land=el('g'), pins=el('g',{'aria-label':'Locales de votación'});
+  svgMap.append(land,pins);
+  pinGroup=pins;
+  if(radios){
+    for(const [code,pop,mass,units,,,outline] of geodata.radios){
+      const p=el('path',{d:outline,class:'radio','fill-rule':'evenodd',
+        fill:mass?'#77a5ad':'#eee6d5','data-radio':code});
+      const places=Object.keys(units).map(k=>geodata.areas[k]||k);
+      p.append(el('title',{},'Radio '+code+' · '+fmt(pop,0)+' habitantes · '+(places.join(' / ')||'Sin asignación')));
+      p.addEventListener('click',()=>{if(!suppressClick)chooseRadio(code)});
+      land.append(p);
+      geoPaths.set(code,p);
+    }
+  }else{
+    for(const [area,[label,,outline,codes]] of Object.entries(geodata.circuitos)){
+      const available=Object.hasOwn(geoBase.territorio,area);
+      const p=el('path',{d:outline,class:'circuit','fill-rule':'evenodd',
+        fill:available?'#77a5ad':'#eee6d5','data-area':area});
+      p.append(el('title',{},label+' · '+(available?codes.join(', '):'Sin datos comparables')));
+      if(available){
+        p.setAttribute('data-available','true');
+        p.addEventListener('click',()=>{if(!suppressClick){$('geoarea').value=area;onArea()}});
+      }
+      land.append(p);
+      geoPaths.set(area,p);
+    }
+  }
+  for(const [name,unit,pad,x,y] of geodata.locales){
+    const p=el('circle',{cx:x,cy:y,class:'local','data-unit':unit});
+    p.append(el('title',{},name+' · '+fmt(pad,0)+' electores de mesas informadas'));
+    pins.append(p);
+  }
+  pinGroup.style.display=$('geo-locales').checked?'':'none';
+  setView(geoScale==='area'?areaBounds(geoValue):geoFull);
+}
+
+function areaBounds(area){
+  return boundsOf(geoMode==='circuito'?[geodata.circuitos[area][1]]
+    :geodata.radios.filter(r=>Object.hasOwn(r[3],area)).map(r=>r[5]));
+}
+
+function chooseRadio(code) {
+  const r=geoByCode.get(code);
+  if(!r) {
+    $('georadio').setCustomValidity('Ese código no figura en la provincia seleccionada.');
+    $('georadio').reportValidity();
+    return;
+  }
+  $('georadio').setCustomValidity('');
+  $('georadio').value=code;
+  $('geoarea').value='';
+  geoScale='radio'; geoValue=code;
+  setView(boundsOf([r[5]]));
+  render();
+}
+
+function onArea() {
+  const area=$('geoarea').value;
+  $('georadio').value='';
+  $('georadio').setCustomValidity('');
+  geoScale=area?'area':''; geoValue=area;
+  setView(area?areaBounds(area):geoFull);
+  render();
+}
+
+function updateGraph() {
+  const d=geoBase;
+  const r=geoScale==='radio'?geoByCode.get(geoValue):null;
+  const contributors=r?r[3]:geoScale==='area'?{[geoValue]:1}:null;
+  for(const [code,p] of geoPaths){
+    const active=geoMode==='circuito'?geoScale==='area'&&code===geoValue
+      :geoScale==='area'?Object.hasOwn(geoByCode.get(code)[3],geoValue):geoScale==='radio'&&code===geoValue;
+    p.classList.toggle('active',active);
+  }
+  const ctl=geodata.control;
+  const coverage=pct(100*ctl.padron_georreferenciado/ctl.electores);
+  if(r){
+    const details=Object.keys(r[3]).map(k=>geodata.areas[k]||k).join(' / ');
+    $('geosummary').textContent=['Radio '+r[0],fmt(r[1],0)+' habitantes censados',
+      r[2]?'≈ '+fmt(r[2],1)+' electores equivalentes':'Sin asignación electoral',
+      r[4].join(', '),details].filter(Boolean).join(' · ');
+  } else if (geoScale==='area') {
+    const [label,,,codes]=geodata.circuitos[geoValue];
+    $('geosummary').textContent=label+' · '+fmt(sum(d.territorio[geoValue][2]),0)+' electores de destino · '+(codes.length===1?'Circuito '+codes[0]:codes.length+' circuitos reunidos');
+  } else {
+    $('geosummary').textContent=geoMode==='radio'
+      ?fmt(ctl.radios_con_reparto,0)+' de '+fmt(ctl.radios,0)+' radios con reparto. Locales ubicados para '+coverage+' del padrón comparable de 2025.'
+      :d.unidades+' '+d.nivel+' comparables. '+fmt(ctl.electores,0)+' electores en el padrón de destino.';
+  }
+  const hasSelection=Boolean(contributors&&Object.keys(contributors).length);
+  const selected=hasSelection?contributors:Object.fromEntries(Object.keys(d.territorio).map(k=>[k,1]));
+  const primary=d.rows.map(()=>d.cols.map(()=>0)), calvo=d.rows.map(()=>d.cols.map(()=>0));
+  const observed=d.cols.map(()=>0), before=d.rows.map(()=>0);
+  for(const [area,fraction] of Object.entries(selected)){
+    const [first,second,y,a]=d.territorio[area];
+    first.forEach((row,i)=>row.forEach((v,j)=>{primary[i][j]+=v*fraction;calvo[i][j]+=second[i][j]*fraction}));
+    y.forEach((v,i)=>{observed[i]+=v*fraction});
+    a.forEach((v,i)=>{before[i]+=v*fraction});
+  }
+  const labelScope=r?'Radio '+r[0]:(geodata.areas[geoValue]||geoValue);
+  const ri=d.rows.indexOf('No votó'),ci=d.cols.indexOf('No votó');
+  const conditional=$('turnout-mode').value==='votantes';
+  const shownRows=d.rows.map((_,i)=>i).filter(i=>!conditional||i!==ri);
+  const shownCols=d.cols.map((_,j)=>j).filter(j=>!conditional||j!==ci);
+  const project=matrix=>shownRows.map(i=>shownCols.map(j=>matrix[i][j]));
+  const denominator=sum(shownCols.map(j=>observed[j]));
+  current={...d,nombre:d.nombre+(hasSelection?' · '+labelScope:''),
+    destino:d.destino+(conditional?' · subconjunto estimado':''),
+    rows:shownRows.map(i=>d.rows[i]),cols:shownCols.map(j=>d.cols[j]),
+    filas:shownRows.map(i=>d.filas[i]),
+    matriz:project(primary),variante:project(calvo),calibrada:true,
+    rotulos:{o:nodeShares(d.rows,before,conditional),d:nodeShares(d.cols,observed,conditional)},
+    observado_destino:shownCols.map(j=>100*observed[j]/denominator),
+    base:conditional?'votos emitidos en ambas según el modelo':d.base,sin_abstencion:conditional,
+    estimacion_radio:Boolean(r&&hasSelection),nota:r&&hasSelection
+      ?'Reparto estimado de las matrices calibradas, según población del Censo 2022 y cercanía a locales de 2025.'
+      :hasSelection?'La matriz ajusta las cintas a los totales de este ámbito.'
+      :r?'Este radio quedó sin asignación electoral. El Sankey muestra la provincia.':d.nota};
+  resultPanel(d,observed,hasSelection,current.estimacion_radio);
+  const reference=current.estimacion_radio?'Abstención asignada al radio':'Abstención en los padrones comparables';
+  $('turnout-observed').textContent=reference+' · 2023: '+pct(100*before[ri]/sum(before))+' · 2025: '+pct(100*observed[ci]/sum(observed));
+  const scope=conditional
+    ?'El ancho y los porcentajes de los nodos corresponden al subconjunto estimado. El resultado electoral figura arriba.'
+    :'Las cintas cierran con los márgenes del ámbito. Para las listas, los rótulos muestran el porcentaje de votos positivos. El ancho se mide sobre el padrón completo.';
+  $('turnout-method').textContent=scope;
+  const first=$('focus').value;
+  options('focus',[['','Todas las fuerzas'],...current.rows.map((r,i)=>['o'+i,'Origen, '+label(r)]),
+    ...current.cols.map((c,j)=>['d'+j,'Destino, '+label(c)])],first);
+}
+
+render=function(){
+  if(current){
+    if(!geoBase||geoBase.id!==current.id)mapData(DATA.find(d=>d.id===current.id));
+    updateGraph();
+  }
+  baseRender();
+};
+
+$('geoarea').addEventListener('change',onArea);
+$('turnout-mode').addEventListener('change',render);
+for(const button of document.querySelectorAll('[data-geo-mode]')){
+  button.addEventListener('click',()=>{
+    if(geoMode===button.dataset.geoMode)return;
+    geoMode=button.dataset.geoMode;
+    for(const b of document.querySelectorAll('[data-geo-mode]'))b.setAttribute('aria-pressed',String(b===button));
+    if(geoScale==='radio'){geoScale='';geoValue='';$('georadio').value=''}
+    drawMap();
+    render();
+  });
+}
+$('georadio-form').addEventListener('submit',e=>{e.preventDefault();chooseRadio($('georadio').value.trim())});
+$('georadio').addEventListener('input',()=>$('georadio').setCustomValidity(''));
+$('geo-locales').addEventListener('change',()=>{pinGroup.style.display=$('geo-locales').checked?'':'none'});
+$('geo-reset').addEventListener('click',()=>{$('geoarea').value='';onArea()});
+function zoom(scale) {
+  const [x,y,w,h]=geoBox;
+  setView([x+w*(1-scale)/2,y+h*(1-scale)/2,w*scale,h*scale]);
+}
+$('geo-closer').addEventListener('click',()=>zoom(.62));
+$('geo-farther').addEventListener('click',()=>zoom(1/.62));
+svgMap.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,box:[...geoBox]};suppressClick=false});
+svgMap.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!suppressClick&&Math.hypot(dx,dy)<5)return;
+  suppressClick=true;
+  const [x,y,w,h]=drag.box;
+  const k=Math.max(w/svgMap.clientWidth,h/svgMap.clientHeight);
+  setView([x-dx*k,y-dy*k,w,h]);
+});
+for(const event of ['pointerup','pointerleave','pointercancel'])svgMap.addEventListener(event,()=>{drag=null});
+render();
+</script>

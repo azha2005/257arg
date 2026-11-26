@@ -96,6 +96,11 @@ Se aplican únicamente las correspondencias documentadas para cada período. En 
 - **Perfil de un votante** (`python transferencias/perfil_votante.py` → `perfil_votante.csv`): ordena los circuitos de 2025 por la probabilidad de que un votante al azar vote una secuencia dada (`PERFIL`, 2003–2025 por circuito y Alianza 1997 por departamento), sumando el log de la proporción de cada opción. Para «dónde es más probable que viva» se multiplica por los electores del circuito. Supone votos independientes entre elecciones, así que concentra de más.
 
 ## Método
+
+El [cotejo del R de Calvo, los papers y el port](provinciales/PATAGONIA_2023_2025.md#auditoría-matemática) incluye pruebas de pérdida, gradiente, sensibilidad a la categoría base y reconstrucción del ejemplo de 2019.
+
+La [evaluación de ponderación espacial](local_voter/LEEME.md) compara variantes RxC en 20 cruces fuera de bloques geográficos de entrenamiento. Se conserva como prueba de sensibilidad.
+
 1. **Principal** (`matriz_votos.csv`, `matriz_pct.csv`, `por_provincia.csv`): primero una matriz nacional con los circuitos ponderados por electores. Después una matriz **por provincia**, penalizada hacia la nacional. Los conteos son el padrón del año de destino de cada circuito, repartido según cómo votó el circuito en el año de origen. El cambio de padrón (jóvenes, fallecidos, mudanzas) queda dentro de la hipótesis de que el circuito es «la misma gente».
    - **Penalización elegida por validación cruzada** (26-oct-2026; `LAMBDAS` en `estimar.py`, resultado en `control.json`): los circuitos de cada provincia se reparten en 5 grupos y se mide el error fuera de muestra de cada penalización. Se queda la más fuerte cuyo error está a menos del 1 % del mínimo: 2e-6 o 2e-7 según el par. La anterior, fija en 2e-4, era tan fuerte que todas las provincias copiaban la matriz nacional (FIT-U 2019 → JxC 95 % en las 24) y repartía a JxC → Hacemos de manera pareja por todo el país. `LAMBDA=<valor>` en el entorno la fija a mano.
    - **Destinos ausentes en cero**: en cada provincia, una fuerza que no se presentó (columna sin votos) no recibe flujo. Antes heredaba la forma de la matriz nacional, y Hacemos, por ejemplo, recibía 12.800 votos en Buenos Aires en diputados 2019→2023 sin tener lista.

@@ -1,0 +1,19 @@
+# Escrutinios presidenciales de 1874 en La Nación y La Prensa
+
+El inventario por ejemplar y página está en [relevamiento_escrutinios_1874.csv](relevamiento_escrutinios_1874.csv). Distingue hallazgos de OCR y páginas cotejadas visualmente. La búsqueda de OCR es preliminar. Se prueban variantes de nombres y se revisan las columnas de los ejemplares clave aunque el OCR no devuelva el encabezado. Por ejemplo, el OCR dio 6164 para la mayoría del 19 de abril y el facsímil dice 6154. Las páginas sin coincidencias legibles siguen abiertas a revisión.
+
+## Buenos Aires
+
+- **La Prensa, 14 de abril, p. 1, última columna.** Identifica el primer recorte aportado. Publica mayorías parciales de ciudad y campaña y noticias de las provincias. La fila de Moreno se imprime dos veces. Los márgenes y totales del artículo no se trasladaron al cuadro de mayo.
+- **La Nación, 15 de abril, p. 1, primera columna.** Identifica el segundo recorte aportado. El cuadro de campaña lleva el encabezado que menciona la elección del día 12 de abril. El telegrama mendocino aparece en la segunda columna.
+- **La Nación, 17 y 19 de abril, p. 1, primera columna.** Publica márgenes de las 14 parroquias, con subtotales impresos 1009 y 936. Estos subtotales cierran con los valores visibles. Balvanera figura «nula y protestada» junto a un margen de 675. En campaña ofrece votos de ambos bandos en parte de las filas y solo márgenes en otras. La cobertura declarada pasa de 53 a 63 partidos y la ventaja mitrista declarada pasa de 4616 a 6154. Las estimaciones de lo que faltaba escrutar quedan como afirmaciones del Club Constitucional.
+- **La Nación y La Prensa, 17 de mayo, p. 1.** Los dos [cuadros](la_nacion_1874/cuadro_17mayo_cotejado.csv) [cotejados](la_prensa_1874/cuadro_17mayo_cotejado.csv) contienen 14 filas de ciudad y 75 filas de campaña cada uno, incluidas alternativas o entradas objetadas. Conservar las dos versiones. Por ejemplo, La Nación imprime Catedral al Norte 246 para Mitre, Chascomús 126 y Chacabuco 287. La Prensa imprime 346, 226 y 237, respectivamente. La Nación imprime «Matanzas» donde La Prensa imprime «San Justo», con 114 y 6 en ambos casos. La correspondencia territorial queda por resolver.
+- **Control aritmético.** En La Nación, la suma mecánica de todas las cifras literales, incluidas las cuestionadas y sin resolver las marcas, da Mitre 14819 y Alsina–Avellaneda 12109 frente a 14971 y 12103 impresos. En La Prensa, las filas de ciudad dan 2835 y 2871, frente a 2833 y 2871 impresos. En campaña las cifras literales dan 12315 y 8941, frente a 10436 y 8915 impresos. Son controles de lectura, no sumas válidas de votos. La transcripción conserva los cierres impresos y las filas alternativas.
+
+## Otras provincias
+
+- **Mendoza.** El [telegrama de Nicanor Larrain](la_nacion_1874/telegramas_mendoza.csv) del 14 de abril, cotejado en La Nación del 17, p. 1, dice que los mitristas triunfaron en Guaimallen, La Paz, Junin, Rosario y San Cárlos. Los demás departamentos estaban en duda. Un despacho posterior de la misma fecha menciona a Tupungato como decisivo y deja pendiente San Rafael. Son declaraciones en prosa sin cifras y se preservan como tales.
+- **San Luis y Corrientes.** La Prensa del 14, p. 1, da 382 votos para Mitre y 92 para Avellaneda en la ciudad de San Luis. Dice que no hubo elección en Villa de Mercedes. Atribuye triunfos avellanedistas en San Cosme, Empedrado y la ciudad de Corrientes, sin cifras en el tramo cotejado.
+- **Escrutinio del Congreso.** La Nación y La Prensa del 7 de agosto dan cuenta de la Asamblea General del día 6. Esta etapa corresponde al voto de los electores, distinto del voto popular de abril.
+
+La lectura visual se hizo con recortes ampliados de los PDF. Los CSV conservan «nada», guiones, blancos y filas alternativas. Los atlas todavía usan sus propias transcripciones.

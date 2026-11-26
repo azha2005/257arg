@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Texas 2026 · Primaria republicana al Senado</title>
+<style>
+body{font:16px system-ui;background:#f6f5ef;color:#202525;margin:0 auto;padding:24px;max-width:1020px}
+h1{font:700 2.35rem Georgia;margin:.3em 0} p{max-width:80ch}
+label{display:inline-block;margin:0 16px 10px 0} select{font:inherit;padding:.35em}
+figure{margin:0;overflow:auto;background:white;border:1px solid #ddd;border-radius:8px}
+svg{width:100%;min-width:680px;display:block} path:hover,path:focus{fill-opacity:.85;outline:none;stroke:#222}
+table{border-collapse:collapse;width:100%;margin-top:12px} th,td{padding:5px;text-align:right;border-bottom:1px solid #ddd} th:first-child{text-align:left}
+</style>
+<main>
+<p>3 de marzo → 26 de mayo de 2026</p>
+<h1>Primaria republicana al Senado de Texas</h1>
+<label>Territorio <select id="county"><option value="">Todo Texas · 254 condados</option></select></label>
+<label>Escenario <select id="prior"><option value="8">Preferencia por repetir candidato</option><option value="1">Sin preferencia por candidato</option></select></label>
+<p><a href="precintos.html">Ver Sankey calculado por precinto con VoteHub</a></p>
+<p id="totals"></p>
+<figure><svg id="chart" viewBox="0 0 900 515" aria-label="Sankey de flujos simulados entre la primaria y la segunda vuelta"></svg></figure>
+<details><summary>Ver cifras por flujo</summary><table id="values"></table></details>
+<p>Flujos simulados mediante ajuste biproporcional dentro de cada condado. Los votos por candidato son observados. El escenario de continuidad da ocho veces más peso inicial a repetir candidato que a cambiar. El balance solo incorpora el cambio neto de votos válidos al Senado en cada condado. Las entradas y salidas simultáneas quedan fuera de este supuesto.</p>
+<p>Fuentes: <a href="https://live.txelectionresults.com/2026-republican-primary/races/5">primaria</a> · <a href="https://live.txelectionresults.com/2026-republican-primary-runoff/races/33715">segunda vuelta</a> · <a href="condados.csv">votos por condado y modalidad (CSV)</a></p>
+</main>
+<script>
+const votes = {"ANDERSON": [3016, 2849, 1042, 80, 56, 14, 7, 28, 1483, 2606], "ANDREWS": [593, 835, 226, 34, 28, 28, 13, 14, 206, 523], "ANGELINA": [4626, 4484, 1421, 114, 194, 47, 34, 49, 2331, 4011], "ARANSAS": [1882, 1973, 464, 72, 50, 24, 12, 38, 781, 1699], "ARCHER": [870, 797, 175, 38, 25, 16, 7, 15, 284, 629], "ARMSTRONG": [208, 243, 48, 9, 1, 11, 1, 4, 68, 166], "ATASCOSA": [1629, 1677, 400, 108, 28, 19, 15, 14, 723, 1638], "AUSTIN": [1481, 2657, 684, 25, 40, 31, 10, 12, 821, 2340], "BAILEY": [250, 285, 104, 13, 8, 6, 7, 6, 118, 214], "BANDERA": [1868, 2514, 559, 59, 50, 45, 25, 29, 1111, 2746], "BASTROP": [4070, 3882, 1195, 158, 114, 93, 24, 32, 1942, 3585], "BAYLOR": [371, 273, 49, 18, 12, 8, 2, 6, 76, 208], "BEE": [1246, 1255, 326, 138, 79, 29, 22, 16, 579, 1052], "BELL": [12096, 4211, 4314, 330, 529, 134, 78, 102, 5773, 9470], "BEXAR": [43044, 38899, 9312, 845, 1307, 617, 204, 335, 26008, 39886], "BLANCO": [1554, 1278, 382, 65, 29, 16, 9, 16, 795, 1485], "BORDEN": [82, 106, 40, 6, 2, 1, 0, 2, 42, 60], "BOSQUE": [1370, 1571, 473, 37, 33, 16, 11, 16, 536, 1219], "BOWIE": [4371, 5121, 1523, 193, 174, 52, 51, 34, 1680, 3683], "BRAZORIA": [11943, 12949, 5510, 483, 341, 185, 81, 122, 5862, 14852], "BRAZOS": [8283, 6289, 2321, 315, 276, 130, 50, 89, 5491, 7309], "BREWSTER": [316, 478, 114, 26, 13, 12, 3, 5, 166, 485], "BRISCOE": [155, 205, 42, 4, 6, 1, 1, 2, 50, 104], "BROOKS": [43, 69, 21, 12, 3, 5, 3, 0, 9, 42], "BROWN": [2728, 2700, 635, 92, 70, 55, 17, 29, 1410, 2857], "BURLESON": [1015, 1385, 409, 21, 20, 15, 4, 14, 488, 1174], "BURNET": [4580, 3469, 1090, 140, 87, 49, 14, 48, 2200, 3496], "CALDWELL": [1535, 1431, 424, 33, 57, 29, 14, 14, 710, 1303], "CALHOUN": [1229, 1266, 442, 35, 49, 41, 15, 25, 651, 1125], "CALLAHAN": [1126, 1035, 284, 47, 18, 11, 7, 7, 306, 912], "CAMERON": [6299, 4696, 1336, 432, 267, 204, 163, 232, 2524, 4346], "CAMP": [617, 820, 212, 8, 15, 4, 2, 4, 274, 596], "CARSON": [624, 447, 91, 18, 13, 3, 1, 18, 152, 328], "CASS": [1612, 2997, 600, 73, 64, 42, 12, 14, 636, 1953], "CASTRO": [457, 390, 59, 17, 16, 9, 2, 4, 226, 338], "CHAMBERS": [2428, 3336, 1554, 66, 96, 33, 19, 49, 835, 2886], "CHEROKEE": [2526, 3121, 833, 72, 39, 18, 70, 22, 1077, 2337], "CHILDRESS": [315, 301, 44, 9, 6, 1, 1, 1, 102, 195], "CLAY": [944, 885, 193, 19, 21, 8, 1, 5, 262, 715], "COCHRAN": [142, 194, 58, 14, 15, 7, 1, 18, 125, 171], "COKE": [298, 245, 99, 6, 8, 3, 0, 6, 105, 256], "COLEMAN": [628, 768, 167, 15, 12, 8, 5, 3, 343, 731], "COLLIN": [41251, 42077, 13438, 1435, 847, 3060, 257, 324, 25432, 42161], "COLLINGSWORTH": [209, 148, 23, 3, 1, 1, 4, 17, 93, 148], "COLORADO": [1089, 1625, 383, 23, 29, 19, 5, 17, 613, 1570], "COMAL": [11563, 12600, 4219, 208, 235, 162, 55, 110, 6186, 14089], "COMANCHE": [1026, 980, 362, 30, 28, 12, 4, 15, 602, 1000], "CONCHO": [296, 256, 41, 19, 5, 3, 1, 11, 98, 194], "COOKE": [2789, 2673, 889, 48, 72, 26, 24, 43, 1436, 2744], "CORYELL": [2496, 2533, 1093, 103, 144, 44, 40, 37, 1662, 2637], "COTTLE": [148, 168, 40, 8, 8, 2, 1, 2, 36, 121], "CRANE": [258, 251, 95, 35, 26, 12, 11, 19, 275, 293], "CROCKETT": [152, 187, 45, 9, 6, 4, 2, 3, 79, 108], "CROSBY": [293, 227, 59, 5, 15, 6, 1, 4, 228, 264], "CULBERSON": [24, 47, 7, 2, 3, 0, 0, 0, 8, 30], "DALLAM": [203, 164, 72, 5, 4, 2, 1, 0, 50, 156], "DALLAS": [51744, 33318, 13605, 982, 1029, 606, 913, 277, 36002, 36785], "DAWSON": [410, 426, 83, 22, 4, 3, 9, 2, 200, 368], "DEAF SMITH": [670, 638, 184, 48, 105, 33, 22, 12, 249, 323], "DELTA": [328, 311, 129, 11, 11, 1, 2, 5, 178, 352], "DENTON": [36805, 35275, 12224, 893, 832, 723, 172, 350, 21568, 37488], "DEWITT": [1021, 1074, 199, 19, 39, 35, 5, 11, 502, 1137], "DICKENS": [161, 172, 41, 10, 3, 3, 1, 1, 49, 132], "DIMMIT": [69, 126, 27, 13, 12, 3, 3, 0, 25, 97], "DONLEY": [283, 314, 44, 8, 8, 4, 2, 0, 102, 205], "DUVAL": [82, 85, 25, 8, 5, 4, 1, 7, 22, 49], "EASTLAND": [1020, 1283, 241, 31, 18, 7, 7, 9, 402, 1164], "ECTOR": [3111, 3661, 1093, 106, 105, 30, 18, 30, 1373, 2999], "EDWARDS": [161, 176, 50, 5, 3, 0, 0, 7, 62, 206], "EL PASO": [10876, 8681, 2695, 508, 452, 693, 158, 187, 4537, 8589], "ELLIS": [9718, 10213, 3990, 344, 278, 118, 63, 145, 4985, 8937], "ERATH": [2169, 2130, 1049, 78, 47, 23, 15, 21, 1130, 2191], "FALLS": [765, 781, 245, 20, 16, 1, 11, 8, 297, 570], "FANNIN": [1940, 2113, 744, 66, 58, 19, 3, 34, 1255, 2523], "FAYETTE": [2930, 2132, 497, 75, 74, 57, 12, 16, 1945, 2586], "FISHER": [290, 460, 68, 11, 10, 4, 5, 2, 106, 239], "FLOYD": [391, 264, 63, 11, 4, 3, 0, 5, 171, 209], "FOARD": [119, 100, 13, 5, 9, 1, 1, 5, 36, 67], "FORT BEND": [22247, 23044, 7394, 706, 900, 325, 245, 147, 11523, 24231], "FRANKLIN": [1001, 815, 239, 23, 23, 4, 7, 16, 513, 835], "FREESTONE": [1252, 1382, 563, 33, 51, 9, 4, 16, 488, 1184], "FRIO": [165, 257, 77, 13, 15, 3, 6, 1, 81, 198], "GAINES": [595, 1068, 362, 50, 30, 14, 14, 7, 238, 614], "GALVESTON": [12559, 14481, 4934, 369, 183, 161, 88, 89, 6361, 15421], "GARZA": [245, 213, 86, 7, 6, 6, 0, 4, 128, 198], "GILLESPIE": [3401, 2909, 616, 63, 35, 32, 12, 115, 1748, 2883], "GLASSCOCK": [188, 129, 40, 5, 6, 2, 1, 2, 91, 132], "GOLIAD": [715, 739, 243, 31, 20, 13, 8, 7, 507, 876], "GONZALES": [1016, 1000, 291, 20, 11, 19, 7, 18, 492, 959], "GRAY": [1262, 1521, 272, 103, 48, 13, 6, 9, 451, 924], "GRAYSON": [7409, 7230, 1602, 143, 172, 61, 26, 56, 2719, 7255], "GREGG": [5844, 4443, 1421, 95, 95, 81, 37, 33, 3160, 3882], "GRIMES": [1498, 1971, 807, 42, 55, 14, 8, 8, 864, 2290], "GUADALUPE": [7541, 7081, 2690, 204, 215, 84, 55, 105, 4328, 8017], "HALE": [1034, 1264, 240, 34, 14, 15, 2, 13, 462, 945], "HALL": [209, 334, 38, 13, 8, 3, 3, 2, 83, 139], "HAMILTON": [714, 633, 220, 27, 18, 14, 2, 9, 324, 698], "HANSFORD": [294, 287, 45, 6, 5, 1, 0, 3, 130, 220], "HARDEMAN": [249, 188, 37, 6, 6, 1, 0, 0, 65, 127], "HARDIN": [2926, 4483, 1043, 61, 71, 19, 53, 36, 749, 3087], "HARRIS": [76361, 74421, 39071, 2023, 2629, 1242, 1186, 1112, 51896, 93727], "HARRISON": [3715, 3029, 998, 128, 67, 49, 40, 156, 1400, 3251], "HARTLEY": [419, 343, 97, 22, 17, 7, 2, 1, 152, 231], "HASKELL": [428, 394, 111, 24, 19, 5, 8, 2, 152, 273], "HAYS": [8234, 7032, 2576, 289, 92, 137, 58, 89, 5086, 7780], "HEMPHILL": [327, 434, 77, 12, 11, 3, 5, 1, 134, 213], "HENDERSON": [5312, 5418, 1965, 110, 123, 46, 31, 52, 2424, 4865], "HIDALGO": [8774, 7381, 1404, 494, 466, 134, 121, 88, 2675, 5778], "HILL": [2574, 2352, 840, 59, 65, 23, 14, 20, 1151, 2080], "HOCKLEY": [936, 1285, 260, 48, 38, 10, 15, 9, 506, 1039], "HOOD": [5156, 6063, 1559, 116, 110, 47, 16, 24, 2984, 5633], "HOPKINS": [1852, 1691, 843, 27, 48, 18, 18, 11, 863, 1715], "HOUSTON": [1126, 1740, 438, 23, 24, 6, 25, 12, 451, 1248], "HOWARD": [846, 1125, 242, 23, 14, 12, 2, 18, 368, 986], "HUDSPETH": [138, 200, 44, 29, 22, 6, 6, 3, 46, 127], "HUNT": [4308, 6096, 2306, 149, 124, 59, 38, 53, 2543, 5431], "HUTCHINSON": [1025, 1371, 267, 49, 29, 24, 1, 4, 406, 934], "IRION": [185, 207, 57, 7, 4, 4, 0, 3, 58, 153], "JACK": [609, 638, 173, 17, 17, 2, 6, 6, 303, 626], "JACKSON": [856, 1429, 434, 41, 18, 9, 18, 5, 402, 1135], "JASPER": [1841, 2298, 733, 54, 24, 13, 11, 8, 573, 1889], "JEFF DAVIS": [214, 207, 60, 17, 21, 8, 4, 7, 102, 189], "JEFFERSON": [7828, 5822, 1762, 94, 118, 48, 22, 35, 2660, 5972], "JIM HOGG": [29, 21, 4, 2, 3, 4, 0, 2, 5, 15], "JIM WELLS": [1006, 889, 226, 39, 43, 38, 14, 11, 209, 639], "JOHNSON": [8847, 7838, 3042, 260, 192, 91, 66, 46, 3463, 7603], "JONES": [1256, 1047, 331, 52, 35, 24, 7, 16, 649, 1136], "KARNES": [988, 895, 257, 72, 22, 22, 37, 17, 329, 567], "KAUFMAN": [5232, 6828, 1962, 140, 102, 40, 40, 71, 2531, 5420], "KENDALL": [4191, 4416, 1440, 101, 79, 52, 16, 46, 3013, 5547], "KENEDY": [7, 1, 3, 0, 0, 1, 1, 0, 6, 2], "KENT": [73, 64, 18, 0, 2, 1, 0, 0, 30, 60], "KERR": [3824, 5591, 936, 102, 107, 54, 17, 71, 2758, 5060], "KIMBLE": [413, 341, 109, 10, 5, 1, 4, 37, 230, 381], "KING": [41, 42, 10, 1, 2, 0, 0, 1, 12, 19], "KINNEY": [206, 278, 66, 5, 4, 3, 2, 0, 104, 203], "KLEBERG": [997, 645, 219, 59, 26, 17, 13, 12, 313, 587], "KNOX": [262, 202, 35, 14, 9, 6, 1, 1, 64, 159], "LAMAR": [2884, 3533, 1228, 122, 113, 23, 24, 13, 1300, 2535], "LAMB": [677, 582, 133, 27, 20, 6, 5, 9, 419, 537], "LAMPASAS": [1485, 1950, 614, 65, 71, 23, 9, 36, 671, 1456], "LASALLE": [69, 60, 20, 4, 2, 3, 1, 0, 13, 67], "LAVACA": [1420, 1853, 331, 25, 22, 20, 4, 31, 705, 1831], "LEE": [1389, 976, 291, 41, 22, 12, 3, 25, 622, 989], "LEON": [1350, 1945, 381, 45, 24, 15, 5, 8, 544, 1576], "LIBERTY": [2717, 5438, 1610, 125, 110, 44, 24, 54, 1894, 5263], "LIMESTONE": [1559, 1393, 397, 37, 38, 10, 7, 20, 550, 1054], "LIPSCOMB": [320, 258, 38, 7, 6, 2, 2, 5, 104, 210], "LIVE OAK": [677, 679, 192, 12, 8, 5, 3, 3, 273, 776], "LLANO": [2886, 2288, 572, 38, 56, 22, 9, 29, 1619, 2251], "LOVING": [10, 6, 2, 0, 0, 0, 0, 9, 5, 8], "LUBBOCK": [13425, 11533, 3630, 339, 300, 323, 237, 82, 8443, 13243], "LYNN": [347, 335, 79, 8, 6, 5, 1, 2, 171, 304], "MADISON": [688, 859, 225, 19, 25, 8, 3, 1, 289, 750], "MARION": [573, 767, 167, 32, 29, 5, 8, 19, 255, 641], "MARTIN": [275, 352, 74, 20, 17, 7, 8, 7, 121, 199], "MASON": [565, 421, 147, 13, 15, 7, 6, 31, 256, 394], "MATAGORDA": [1266, 1775, 484, 33, 26, 22, 25, 11, 527, 1686], "MAVERICK": [155, 276, 140, 26, 15, 8, 5, 5, 63, 185], "MCCULLOCH": [514, 651, 182, 16, 24, 7, 5, 10, 198, 559], "MCLENNAN": [10969, 8069, 3272, 291, 203, 106, 145, 74, 5641, 8046], "MCMULLEN": [76, 96, 32, 2, 4, 1, 0, 3, 32, 65], "MEDINA": [2509, 3298, 720, 60, 66, 24, 36, 22, 1428, 3104], "MENARD": [250, 133, 60, 5, 9, 2, 1, 12, 92, 142], "MIDLAND": [6537, 5668, 1763, 124, 144, 47, 33, 33, 3886, 6403], "MILAM": [1507, 1392, 463, 46, 36, 9, 9, 23, 655, 1290], "MILLS": [399, 441, 137, 7, 8, 5, 5, 5, 253, 506], "MITCHELL": [280, 456, 88, 6, 6, 1, 1, 3, 94, 318], "MONTAGUE": [1405, 1754, 498, 49, 30, 16, 13, 17, 496, 1433], "MONTGOMERY": [21621, 43092, 12526, 545, 480, 460, 111, 194, 13267, 35320], "MOORE": [810, 571, 109, 31, 17, 11, 6, 9, 395, 556], "MORRIS": [630, 894, 223, 31, 55, 6, 7, 9, 351, 777], "MOTLEY": [138, 111, 33, 3, 2, 1, 0, 2, 60, 106], "NACOGDOCHES": [3031, 3041, 965, 58, 76, 31, 16, 30, 1426, 2478], "NAVARRO": [2598, 2701, 1042, 118, 55, 24, 11, 18, 1916, 2880], "NEWTON": [1058, 1103, 291, 31, 23, 11, 10, 7, 252, 741], "NOLAN": [1030, 767, 190, 37, 64, 11, 14, 13, 673, 882], "NUECES": [10788, 8443, 2145, 232, 224, 100, 39, 54, 3950, 8031], "OCHILTREE": [422, 522, 87, 16, 14, 3, 3, 5, 176, 330], "OLDHAM": [207, 146, 42, 2, 6, 3, 0, 2, 76, 119], "ORANGE": [4082, 4979, 1005, 79, 59, 36, 44, 19, 1238, 3641], "PALO PINTO": [1681, 2165, 729, 54, 48, 16, 15, 12, 1183, 2003], "PANOLA": [1157, 1967, 355, 66, 20, 9, 9, 11, 540, 1556], "PARKER": [10070, 12807, 3845, 178, 253, 93, 68, 70, 4818, 11386], "PARMER": [415, 427, 109, 17, 20, 10, 11, 21, 182, 378], "PECOS": [538, 729, 172, 89, 45, 19, 11, 19, 572, 825], "POLK": [3173, 3221, 1057, 106, 109, 36, 29, 32, 2309, 4105], "POTTER": [3609, 2815, 682, 86, 89, 90, 18, 13, 1519, 2807], "PRESIDIO": [23, 29, 6, 2, 1, 0, 0, 0, 11, 30], "RAINS": [843, 1113, 440, 22, 21, 4, 13, 5, 387, 933], "RANDALL": [9982, 6403, 1791, 152, 313, 171, 22, 53, 3890, 6696], "REAGAN": [163, 207, 51, 10, 35, 5, 2, 2, 96, 129], "REAL": [315, 336, 61, 2, 7, 1, 1, 9, 150, 348], "RED RIVER": [722, 902, 356, 29, 16, 4, 11, 2, 259, 721], "REEVES": [121, 137, 44, 11, 12, 13, 4, 1, 33, 71], "REFUGIO": [519, 556, 126, 30, 21, 16, 7, 5, 193, 321], "ROBERTS": [88, 179, 25, 9, 4, 1, 0, 1, 34, 84], "ROBERTSON": [1158, 1169, 283, 28, 33, 8, 6, 13, 553, 1151], "ROCKWALL": [6517, 7707, 2483, 171, 147, 56, 38, 56, 3596, 7058], "RUNNELS": [807, 485, 91, 14, 13, 2, 0, 14, 214, 480], "RUSK": [2871, 2923, 846, 152, 59, 27, 20, 19, 1364, 2407], "SABINE": [813, 1491, 235, 44, 24, 13, 10, 1, 403, 1085], "SAN AUGUSTINE": [571, 929, 209, 17, 10, 3, 4, 8, 296, 561], "SAN JACINTO": [1597, 2380, 724, 60, 111, 23, 18, 28, 810, 2247], "SAN PATRICIO": [2386, 2643, 678, 75, 68, 30, 85, 26, 750, 1927], "SAN SABA": [475, 556, 124, 14, 18, 4, 3, 7, 201, 453], "SCHLEICHER": [286, 190, 61, 17, 22, 5, 6, 5, 116, 181], "SCURRY": [939, 793, 207, 39, 15, 14, 5, 9, 448, 865], "SHACKELFORD": [316, 265, 57, 3, 2, 1, 1, 3, 115, 240], "SHELBY": [1121, 1743, 410, 28, 31, 6, 4, 5, 396, 1086], "SHERMAN": [144, 148, 35, 5, 8, 2, 2, 0, 94, 127], "SMITH": [14066, 10754, 3708, 265, 147, 93, 109, 71, 6584, 10908], "SOMERVELL": [890, 1001, 363, 17, 31, 12, 9, 6, 468, 985], "STARR": [117, 109, 23, 8, 11, 21, 5, 5, 24, 66], "STEPHENS": [826, 656, 134, 33, 28, 10, 4, 12, 275, 491], "STERLING": [116, 70, 20, 6, 3, 0, 0, 1, 47, 48], "STONEWALL": [100, 106, 23, 3, 1, 2, 0, 1, 35, 130], "SUTTON": [256, 209, 55, 12, 6, 1, 3, 9, 116, 204], "SWISHER": [299, 373, 57, 4, 2, 5, 6, 7, 150, 248], "TARRANT": [65621, 55341, 19729, 1251, 1358, 631, 1548, 319, 38382, 57707], "TAYLOR": [7959, 5405, 1497, 172, 152, 108, 55, 51, 3575, 5378], "TERRELL": [46, 59, 21, 2, 2, 2, 2, 0, 21, 47], "TERRY": [506, 521, 152, 51, 16, 16, 10, 7, 331, 511], "THROCKMORTON": [142, 124, 24, 1, 3, 6, 2, 2, 64, 133], "TITUS": [1637, 1706, 464, 88, 52, 47, 18, 11, 595, 1260], "TOM GREEN": [5718, 4346, 1065, 289, 149, 48, 38, 72, 2450, 4377], "TRAVIS": [30306, 16826, 6340, 718, 487, 583, 173, 402, 22475, 20145], "TRINITY": [1311, 1380, 370, 37, 45, 13, 10, 14, 401, 1075], "TYLER": [1330, 1533, 400, 27, 39, 14, 11, 15, 547, 1592], "UPSHUR": [2248, 3223, 1002, 71, 59, 26, 77, 21, 951, 2368], "UPTON": [129, 189, 56, 11, 3, 3, 1, 6, 57, 169], "UVALDE": [1270, 1194, 296, 45, 57, 23, 41, 22, 899, 1307], "VAL VERDE": [1002, 1077, 326, 116, 43, 46, 58, 19, 347, 691], "VAN ZANDT": [3337, 4544, 1595, 108, 78, 20, 19, 22, 2467, 5067], "VICTORIA": [2963, 4007, 827, 63, 69, 75, 13, 13, 1403, 4106], "WALKER": [2634, 3352, 1032, 120, 57, 31, 11, 30, 1430, 3603], "WALLER": [1660, 3240, 891, 66, 47, 22, 23, 30, 938, 2792], "WARD": [350, 440, 127, 28, 26, 12, 5, 14, 120, 279], "WASHINGTON": [3105, 2768, 1104, 94, 100, 58, 16, 20, 2516, 4043], "WEBB": [1377, 1784, 458, 198, 317, 100, 95, 48, 743, 1585], "WHARTON": [1932, 2334, 681, 44, 64, 69, 11, 13, 858, 2257], "WHEELER": [440, 561, 92, 13, 7, 1, 4, 5, 143, 356], "WICHITA": [4214, 4229, 837, 121, 134, 77, 20, 30, 2440, 4118], "WILBARGER": [498, 727, 102, 16, 22, 7, 4, 2, 197, 387], "WILLACY": [209, 246, 82, 14, 12, 10, 7, 4, 56, 184], "WILLIAMSON": [25703, 17577, 6722, 1012, 576, 388, 93, 220, 14673, 21215], "WILSON": [3051, 3154, 796, 252, 67, 33, 52, 42, 1440, 3262], "WINKLER": [242, 308, 105, 26, 15, 5, 1, 0, 70, 168], "WISE": [4181, 5714, 1563, 101, 106, 69, 27, 27, 1608, 4629], "WOOD": [3339, 4752, 1082, 144, 74, 21, 73, 25, 1504, 3675], "YOAKUM": [440, 531, 165, 25, 30, 11, 4, 5, 162, 242], "YOUNG": [1562, 1315, 322, 44, 27, 13, 3, 10, 1266, 1842], "ZAPATA": [29, 51, 5, 3, 1, 1, 3, 1, 6, 22], "ZAVALA": [73, 105, 32, 7, 5, 9, 3, 6, 49, 84]};
+const left = ['Cornyn','Paxton','Hunt','Canady','Bender','Khan','Adefope','Bierschwale','Entrada neta'];
+const right = ['Cornyn','Paxton','Salida neta'];
+const colors = ['#265a91','#ba382b','#35846c','#a77318','#915b8d','#727a35','#95624d','#43808a','#707579'];
+const county = document.getElementById('county');
+const prior = document.getElementById('prior');
+const chart = document.getElementById('chart');
+const fmt = new Intl.NumberFormat('es-AR');
+const sum = values => values.reduce((total, value) => total + value, 0);
+for (const name of Object.keys(votes)) county.add(new Option(name, name));
+
+function fit(v, weight) {
+  const a = v.slice(0, 8), b = v.slice(8);
+  const delta = sum(b) - sum(a);
+  a.push(Math.max(0, delta));
+  b.push(Math.max(0, -delta));
+  const flow = a.map((total, i) => b.map((target, j) =>
+    total && target ? (i === j && j < 2 ? weight : 1) : 0));
+  for (let pass = 0; pass < 120; pass++) {
+    flow.forEach((row, i) => {
+      const current = sum(row);
+      if (current) row.forEach((value, j) => row[j] = value * a[i] / current);
+    });
+    b.forEach((target, j) => {
+      const current = sum(flow.map(row => row[j]));
+      if (current) flow.forEach(row => row[j] *= target / current);
+    });
+  }
+  return flow;
+}
+
+function mark(tag, attrs, label) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  if (label) node.textContent = label;
+  chart.append(node);
+  return node;
+}
+
+function draw() {
+  const rows = county.value ? [votes[county.value]] : Object.values(votes);
+  const flow = left.map(() => right.map(() => 0));
+  for (const row of rows) fit(row, Number(prior.value)).forEach((parts, i) =>
+    parts.forEach((value, j) => flow[i][j] += value));
+  const a = flow.map(sum), b = right.map((_, j) => sum(flow.map(row => row[j])));
+  document.getElementById('totals').textContent =
+    fmt.format(Math.round(sum(a.slice(0,8)))) + ' votos en marzo · ' +
+    fmt.format(Math.round(sum(b.slice(0,2)))) + ' votos en mayo · flujos simulados';
+  const scale = sum(a) ? 275 / sum(a) : 0;
+  function positions(values) {
+    let y = 53;
+    return values.map(value => {
+      const start = y;
+      if (value) y += value * scale + 20;
+      return start;
+    });
+  }
+  const y1 = positions(a), y2 = positions(b);
+  const s1 = y1.slice(), s2 = y2.slice();
+  chart.replaceChildren();
+  mark('text',{x:19,y:27,'font-weight':700},'Primaria');
+  mark('text',{x:718,y:27,'font-weight':700},'Segunda vuelta');
+  flow.forEach((row, i) => row.forEach((value, j) => {
+    if (!value) return;
+    const y = s1[i], z = s2[j], h = value * scale;
+    s1[i] += h;
+    s2[j] += h;
+    const label = left[i] + ' → ' + right[j] + ' · ≈' + fmt.format(Math.round(value));
+    const path = mark('path',{d:'M 190 '+y+' C 420 '+y+' 480 '+z+' 710 '+z+
+      ' L 710 '+(z+h)+' C 480 '+(z+h)+' 420 '+(y+h)+' 190 '+(y+h)+' Z',
+      fill:colors[i],'fill-opacity':.46,tabindex:0,'aria-label':label});
+    const title = document.createElementNS(chart.namespaceURI,'title');
+    title.textContent = label;
+    path.append(title);
+  }));
+  function nodes(values, labels, offsets, x, tx, palette) {
+    values.forEach((value,i) => {
+      if (!value) return;
+      mark('rect',{x,y:offsets[i],width:8,height:Math.max(1,value*scale),fill:palette[i]});
+      mark('text',{x:tx,y:offsets[i]+Math.max(8,value*scale/2)+4,'font-size':13},
+        labels[i] + ' · ' + fmt.format(Math.round(value)));
+    });
+  }
+  nodes(a,left,y1,182,19,colors);
+  nodes(b,right,y2,710,725,colors);
+  document.getElementById('values').innerHTML = '<tr><th>Origen</th>' +
+    right.map(name=>'<th>'+name+'</th>').join('') + '</tr>' +
+    flow.map((row,i)=>'<tr><th>'+left[i]+'</th>'+row.map(value=>
+      '<td>'+fmt.format(Math.round(value))+'</td>').join('')+'</tr>').join('');
+}
+county.addEventListener('change',draw);
+prior.addEventListener('change',draw);
+draw();
+</script>
+</html>

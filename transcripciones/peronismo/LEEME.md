@@ -86,8 +86,17 @@ para 1973, las publicaciones del Ministerio del Interior. **Sin confirmar.**
   Mendoza; 1973 y 1973s Tierra del Fuego.
 - **Lupu y Stokes incompletos**: en 1948 faltan 23 partidos de Buenos Aires (entre ellos La Plata, Quilmes,
   Morón, General San Martín y General Sarmiento), Colón, Concordia, La Paz y Villaguay (Entre Ríos),
-  Zonda y La Capital y General Pedernera (San Luis). En 1973 faltan ocho partidos del GBA, la
-  circunscripción 21 de Capital y cuatro departamentos de Entre Ríos. Quedan beige.
+  Zonda y La Capital y General Pedernera (San Luis). En 1973 faltan ocho partidos del GBA y
+  cuatro departamentos de Entre Ríos. Quedan beige.
+- **Capital 1973 y 1973s desde el CD de Cantón y Jorrat** (6-nov-2026): Lupu y Stokes no traen la
+  circunscripción 21 y en Capital solo distinguen FREJULI y UCR (las demás listas eran «(est.)»). En las
+  otras 27, FREJULI y UCR coinciden con el CD (*Elecciones en la ciudad*, t. III, 2007; planillas 72 y 74,
+  `datos/canton_ciudad/cd_largo.csv`) salvo diferencias de 1 a 30 votos en 1973s. `cd_capital()` de
+  `fuentes4673.py` reemplaza las 28 circunscripciones con el CD, con todas las listas observadas, sin
+  estimar. 1973s suma varones y mujeres; el CD no trae electores ni votantes de septiembre. Como en la
+  Wikipedia, el FIP va con el FREJULI en 1973s, así que el FREJULI gana las 28 (en el visor de Capital,
+  que separa las listas, la UCR gana 3 y la APF 1). 1973: FREJULI 24, UCR 2, APF 2. La circunscripción
+  27 trae en las dos fuentes el mismo FREJULI que la 26 (24.539): se deja como está.
 
 ## Pendiente
 

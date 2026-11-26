@@ -1,5 +1,8 @@
 # Todas las elecciones nacionales hasta 1983: atlas y dónde están los datos (5-nov-2026)
 
+> **22-nov-2026**: el índice actualizado de lo que falta (1809-2025, con los atlas hechos después de esta fecha: 1868, 1874, 1880, 1886, 1936, 1963) está en `transcripciones/FALTANTES_VOTO_POPULAR_1809_2025.md`. Esta tabla queda por el detalle de dónde buscar en el AGN.
+
+
 Pedido del usuario: todos los años y todas las elecciones. De 1983 en adelante hay atlas de todas; los huecos que quedan están en sus LEEME.
 
 Siglas:

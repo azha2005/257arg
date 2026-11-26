@@ -1,0 +1,196 @@
+{
+  "nombre": "Santa Cruz",
+  "nivel": "circuitos y uniones",
+  "fuente": "https://datos.gob.ar/dataset/dine-resultados-provisionales-elecciones-2023",
+  "nota": "Provisorios DINE. La elección provincial de gobernador se hizo el mismo día que las PASO nacionales. Santa Cruz Puede fue el sublema de Claudio Vidal dentro de Por Santa Cruz.",
+  "id": "santacruz_gob2023_dn2025_sublemas",
+  "origen": "Gobernador 13/08/2023 · candidaturas",
+  "foco": [
+    "Claudio Vidal",
+    "Pablo Grasso"
+  ],
+  "serie": "2023",
+  "destino": "Diputados nacionales 26/10/2025",
+  "base": "padrón de las unidades comparables",
+  "fuente_destino": "https://datos.mininterior.gob.ar/dataset/elecciones_legislativas_2025",
+  "cobertura_provincial": 0.9871125869702719,
+  "cobertura_origen": 0.9871125869702719,
+  "cobertura_destino": 0.9968930967919846,
+  "padron_total_origen": 265608,
+  "padron_total_destino": 271975,
+  "filtro_razon_crecimiento": [
+    0.75,
+    1.33
+  ],
+  "crecimiento_padron_mediano": 1.0179487179487179,
+  "pendientes": [
+    "Solo origen: 04 · 13A",
+    "Solo destino: 12 + 12A + 12B · Bajo Caracoles / Lago Posadas"
+  ],
+  "foco_lado": "origen",
+  "unidades": 35,
+  "categorias_origen": 15,
+  "rango": 15,
+  "condicion": 503.08568470019003,
+  "lambda_": 1e-06,
+  "validacion_cruzada": {
+    "0.001": 0.08835535303575903,
+    "0.0001": 0.06435668118159497,
+    "1e-05": 0.013231765811853605,
+    "1e-06": 0.012945394557458459,
+    "1e-07": 0.013524901580178777
+  },
+  "bootstrap": 200,
+  "intervalo_percentiles": [
+    5,
+    95
+  ],
+  "rmse_pp": 1.6098705492288587,
+  "desviacion_max_margen_destino_pp": 1.5109054393020127,
+  "electores_o_votos_origen": 262185.0,
+  "electores_o_votos_destino": 271130.0,
+  "filas": [
+    {
+      "origen": "Claudio Vidal",
+      "peso": 20.5,
+      "dif_variante_pp": 18.58,
+      "sensibilidad_pp": 21.84,
+      "ancho_intervalo_pp": 27.27,
+      "separacion_pp": 18.41,
+      "no_identificada": false
+    },
+    {
+      "origen": "Daniel Gardonio",
+      "peso": 2.87,
+      "dif_variante_pp": 10.09,
+      "sensibilidad_pp": 81.2,
+      "ancho_intervalo_pp": 65.38,
+      "separacion_pp": 47.3,
+      "no_identificada": true
+    },
+    {
+      "origen": "Daniel Nauto",
+      "peso": 0.09,
+      "dif_variante_pp": 4.21,
+      "sensibilidad_pp": 68.34,
+      "ancho_intervalo_pp": 10.12,
+      "separacion_pp": 38.95,
+      "no_identificada": true
+    },
+    {
+      "origen": "Guillermo Polke",
+      "peso": 0.15,
+      "dif_variante_pp": 42.31,
+      "sensibilidad_pp": 83.77,
+      "ancho_intervalo_pp": 59.88,
+      "separacion_pp": 58.22,
+      "no_identificada": true
+    },
+    {
+      "origen": "Javier Belloni",
+      "peso": 13.26,
+      "dif_variante_pp": 14.2,
+      "sensibilidad_pp": 39.42,
+      "ancho_intervalo_pp": 48.1,
+      "separacion_pp": 48.19,
+      "no_identificada": true
+    },
+    {
+      "origen": "José María Carambia",
+      "peso": 2.46,
+      "dif_variante_pp": 24.88,
+      "sensibilidad_pp": 36.08,
+      "ancho_intervalo_pp": 83.29,
+      "separacion_pp": 37.46,
+      "no_identificada": true
+    },
+    {
+      "origen": "Juan Manuel Valentín",
+      "peso": 0.63,
+      "dif_variante_pp": 61.95,
+      "sensibilidad_pp": 85.59,
+      "ancho_intervalo_pp": 81.42,
+      "separacion_pp": 58.64,
+      "no_identificada": true
+    },
+    {
+      "origen": "Mario Markic",
+      "peso": 1.04,
+      "dif_variante_pp": 75.61,
+      "sensibilidad_pp": 87.81,
+      "ancho_intervalo_pp": 86.68,
+      "separacion_pp": 69.21,
+      "no_identificada": true
+    },
+    {
+      "origen": "Mirey Zeidán",
+      "peso": 0.78,
+      "dif_variante_pp": 71.67,
+      "sensibilidad_pp": 91.45,
+      "ancho_intervalo_pp": 88.29,
+      "separacion_pp": 67.35,
+      "no_identificada": true
+    },
+    {
+      "origen": "Pablo Grasso",
+      "peso": 13.69,
+      "dif_variante_pp": 37.4,
+      "sensibilidad_pp": 43.32,
+      "ancho_intervalo_pp": 29.38,
+      "separacion_pp": 28.1,
+      "no_identificada": true
+    },
+    {
+      "origen": "Roxana Reyes",
+      "peso": 4.47,
+      "dif_variante_pp": 38.69,
+      "sensibilidad_pp": 55.35,
+      "ancho_intervalo_pp": 42.51,
+      "separacion_pp": 69.41,
+      "no_identificada": true
+    },
+    {
+      "origen": "Rubén Ferrara",
+      "peso": 0.82,
+      "dif_variante_pp": 72.91,
+      "sensibilidad_pp": 87.93,
+      "ancho_intervalo_pp": 13.97,
+      "separacion_pp": 69.11,
+      "no_identificada": true
+    },
+    {
+      "origen": "Sergio Acevedo",
+      "peso": 0.99,
+      "dif_variante_pp": 39.73,
+      "sensibilidad_pp": 83.98,
+      "ancho_intervalo_pp": 89.23,
+      "separacion_pp": 47.45,
+      "no_identificada": true
+    },
+    {
+      "origen": "Blanco y nulo",
+      "peso": 8.18,
+      "dif_variante_pp": 55.14,
+      "sensibilidad_pp": 80.87,
+      "ancho_intervalo_pp": 92.75,
+      "separacion_pp": 64.65,
+      "no_identificada": true
+    },
+    {
+      "origen": "No votó",
+      "peso": 30.06,
+      "dif_variante_pp": 12.89,
+      "sensibilidad_pp": 82.23,
+      "ancho_intervalo_pp": 11.4,
+      "separacion_pp": 48.63,
+      "no_identificada": true
+    }
+  ],
+  "unidad_conteos": "equivalentes en la base de destino; no son personas observadas",
+  "reservas": [
+    "Inferencia ecológica: resultados territoriales, sin seguimiento individual.",
+    "El bootstrap no mide el sesgo por heterogeneidad territorial ni por cambios de padrón.",
+    "Los márgenes de destino del Sankey son modelados; los observados se muestran aparte.",
+    "Las filas con asterisco no permiten una atribución precisa de destinos."
+  ]
+}

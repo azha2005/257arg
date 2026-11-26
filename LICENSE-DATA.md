@@ -26,7 +26,7 @@ La CC BY 4.0 cubre solo el trabajo propio del proyecto (transcripciones, correcc
 |---|---|
 | Ernesto Calvo, bases por departamento y circuito 1983-2001 | Entrega personal; no se redistribuye en el repositorio. |
 | Noam Lupu y Susan Stokes, *Argentina Ecological Dataset* | Los de su publicación original. |
-| INAP (carpeta `andytow/`) | Los de su publicación original. |
+| INAP (carpeta `datos/andytow/`) | Los de su publicación original. |
 | PolAr_Data (electorArg) / Atlas Electoral de Andy Tow | Los de su repositorio. |
 | Dirección Nacional Electoral, Cámara Nacional Electoral | Datos públicos. |
 | Rodríguez y De Grande (CEUR-CONICET), departamentos 1869-2010 | CC BY 2.5 AR, cita obligatoria. |

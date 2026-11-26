@@ -1,5 +1,7 @@
 # Electorados provinciales: Sankey
 
+**Santa Cruz y Chubut, gobernador 2023 → diputados 2025.** [Cruces, comparaciones y auditoría del código de Calvo](PATAGONIA_2023_2025.md). El visor reúne 55 versiones.
+
 **Ampliación del 2-nov-2026:** [búsqueda y empalmes por circuito](circuitos/LEEME.md), 27 cruces adicionales. El visor reúne 52 versiones: 2023 se amplía a nueve distritos, con nuevos circuitos para Chaco, Salta, Buenos Aires, CABA y Catamarca, y empalmes de municipios/distritos en Misiones y Santa Fe. En 2025 se agregan versiones más finas de Chaco, Corrientes, Misiones y Santa Fe. Se conservan las 25 versiones iniciales descritas abajo para comparar el efecto de la agregación.
 
 Abrir `INDICE.html` o hacer doble clic en `abrir_sankey.cmd`. El visor y los datos están integrados en un HTML: no requiere servidor. Epilogue se carga de Google Fonts; sin conexión usa la fuente del sistema. El diseño sigue el tema Ink del explorador de Streamlit del usuario, con Hallmark (`.claude/skills/hallmark/SKILL.md`). No se desplegó ni modificó la aplicación pública.

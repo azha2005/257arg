@@ -92,6 +92,17 @@ for p in list(provinces):
         provinces[p] = elec(p, '' if old == 'Sin dato de voto popular.' else 'Prensa: ' + old)
 provinces['Tucumán']['metrics'].insert(0, ['Votos roquistas', '2.184'])
 data['solid'] = [p for p in ELECTORES if p not in ('Buenos Aires', 'Mendoza')]
+# Primer cuadro telegráfico de campaña del 12 de abril (recorte en
+# fuentes/hemeroteca/pruebas_presidenciales/18800412_cuadro_telegrafico.png),
+# columnas «Conciliados» e «Irigoyen» tal como se imprimen. Sus totales impresos
+# (1921 y 479) no coinciden con las filas (2036 y 550). Solo nota en la ficha.
+TELEGRAMA_12ABR = {
+    'saladillo': ('272', '161'), 'azul': ('700', '25'), 'tapalque': ('00', '33'),
+    'las heras': ('00', '00'), 'belgrano': ('122', '11'), 'san jose de flores': ('292', '59'),
+    'moreno': ('119', '18'), 'mercedes': ('276', '102'), 'lobos': ('148', '70'),
+    'ranchos': ('107', '71'),
+}
+
 units = []
 matched = set()
 for t, previous in zip(data['territories'], data['modes'][0]['units']):
@@ -119,8 +130,10 @@ for t, previous in zip(data['territories'], data['modes'][0]['units']):
             rec = numbers(m, a, note)
             if str(m+a) != total:
                 rec['note'] += f' La suma de las dos columnas es {m+a}.'
-    if p == 'Buenos Aires' and name == 'las heras' and rec.get('lines'):
-        rec['note'] += ' El Porteño del 12 de abril, p. 2, imprime 00 y 00 en su primer cuadro telegráfico.'
+    if p == 'Buenos Aires' and name in TELEGRAMA_12ABR and rec.get('lines'):
+        c, i = TELEGRAMA_12ABR[name]
+        rec['note'] += (f' Primer cuadro telegráfico del 12 de abril (El Porteño, p. 2): {c} conciliados, {i} irigoyenistas. '
+                        'Parte provisorio; se conserva la cifra de La Prensa del 13 de abril.')
     if p == 'Buenos Aires' and name == 'quilmes' and rec.get('lines'):
         rec['note'] += ' Coincide con El Quilmero del 15 de abril de 1880, p. 2 (59 conciliados, 4 irigoyenistas).'
     if rec is empty and p in ELECTORES and p != 'Buenos Aires':

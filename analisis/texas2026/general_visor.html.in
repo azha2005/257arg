@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Texas 2026 · Sankeys al Senado</title>
+<style>
+body{font:16px system-ui;background:#f6f5ef;color:#202525;margin:auto;padding:24px;max-width:1160px}
+h1{font:700 clamp(1.8rem,4vw,2.7rem) Georgia;margin:.35em 0}
+p{max-width:90ch} nav, label{display:inline-block;margin:0 16px 10px 0} select{font:inherit;padding:.35em}
+figure{margin:0;overflow:auto;background:white;border:1px solid #ddd;border-radius:8px}
+svg{width:100%;min-width:850px;display:block}
+path:hover,path:focus{fill-opacity:.85;stroke:#222;outline:none} summary{margin-top:12px;cursor:pointer}
+table{border-collapse:collapse;width:100%;margin:8px 0 16px} th,td{padding:5px;text-align:right;border-bottom:1px solid #ddd} th:first-child{text-align:left}
+.table-wrap{overflow:auto}
+</style>
+<main>
+<nav><a href="precintos.html">Primaria republicana</a> · <a href="democrata.html">Primaria demócrata → general</a> · <a href="super_sankey.html">Ambas primarias → general</a></nav>
+<h1 id="headline"></h1>
+<label>Territorio <select id="county"><option value="">Todo Texas · 254 condados</option></select></label>
+<p id="coverage"></p>
+<p id="totals"></p>
+<figure><svg id="chart" role="img" aria-label="Sankey de flujos simulados de voto"></svg></figure>
+<details><summary>Ver cifras estimadas por flujo</summary><div id="values" class="table-wrap"></div></details>
+<p id="method"></p>
+<p>VoteHub · <a href="https://votehub.com/2026_tx_sen_dem">Primaria demócrata</a> · <a href="https://votehub.com/2026_tx_sen_rep">Primaria republicana</a> · <a href="https://votehub.com/2026_tx_sen_rep_runoff">Segunda vuelta republicana</a> · <a href="https://votehub.com/terrain/texas-us-senate-election-2026">General</a></p>
+<p>Datos extraídos · <a href="votehub_dem_marzo.csv">Primaria demócrata</a> · <a href="votehub_general_precinct.csv">Capa mixta de la general</a> · <a href="votehub_general_county.csv">Totales por condado de la general</a></p>
+</main>
+<script>
+const config = __DATA__;
+const county = document.getElementById('county');
+const chart = document.getElementById('chart');
+const fmt = new Intl.NumberFormat('es-AR');
+const integer = value => fmt.format(Math.round(value));
+const sum = values => values.reduce((a,b) => a+b,0);
+const dem = ['Talarico','Crockett','Hassan'];
+const gop = ['Cornyn','Paxton','Hunt','Otros GOP'];
+const general = ['Talarico','Paxton','Brown','Voto escrito','Saldo sin voto'];
+const march = [...dem,...(config.full ? gop : []),'Saldo sin voto'];
+const middle = [...dem,'Cornyn','Paxton','Saldo sin voto GOP'];
+const labels = config.full ? [march,middle,general] : [march,general];
+const headings = config.full ? ['3 mar · Primarias','26 may · Segunda vuelta GOP','3 nov · General'] :
+  ['3 mar · Primaria demócrata','3 nov · General'];
+const demColors = ['#175a9e','#488dbb','#627aa8'];
+const gopColors = ['#964254','#bd312f','#be6e40','#9e6963'];
+const gray = '#81878c';
+const palettes = config.full ?
+  [[...demColors,...gopColors,gray],[...demColors,...gopColors.slice(0,2),gray],[demColors[0],gopColors[1],'#94721b','#675987',gray]] :
+  [[...demColors,gray],[demColors[0],gopColors[1],'#94721b','#675987',gray]];
+for (const name of Object.keys(config.rows)) county.add(new Option(name,name));
+document.getElementById('headline').textContent = config.full ?
+  'Texas 2026 · De las primarias al Senado' : 'Texas 2026 · De la primaria demócrata a la general';
+document.getElementById('coverage').textContent =
+  integer(config.matched)+' precintos coincidentes en '+config.precinctCounties+
+  ' condados con datos de noviembre por precinto; los demás votos se ajustan dentro de su condado.';
+document.getElementById('method').textContent =
+  'Los votos por candidatura son observados. Las cintas son simuladas mediante ajuste biproporcional. '+
+  'Las tasas iniciales se estiman a partir de la variación territorial, sin prior de continuidad. Luego se ajustan a los conteos de cada unidad. El modelo puede estimar tasas cercanas a cero o al 100 % cuando la información agregada es insuficiente para separar los grupos. '+
+  'El saldo sin voto completa, en cada unidad, el mayor total de las etapas comparadas. Representa diferencias netas entre conteos, no abstención individual medida. '+
+  (config.full ? 'Las candidaturas demócratas de marzo se conservan como grupos de origen en la columna intermedia; sus cifras corresponden a marzo. ' : '')+
+  'Noviembre usa el corte de VoteHub, con los totales por condado como referencia.';
+
+function fit(a,b,rates) {
+  const matrix = a.map((v,i)=>b.map((w,j)=>v && w ? rates[i][j] : 0));
+  for(let step=0;step<400;step++){
+    matrix.forEach((row,i)=>{
+      const total=sum(row);
+      if(total) row.forEach((v,j)=>row[j]=v*a[i]/total);
+    });
+    b.forEach((v,j)=>{
+      const total=sum(matrix.map(row=>row[j]));
+      if(total) matrix.forEach(row=>row[j]*=v/total);
+    });
+    if(matrix.every((row,i)=>Math.abs(sum(row)-a[i])<1e-7)) return matrix;
+  }
+  // Close any remaining row residual while preserving every column total.
+  const residual = matrix.map((row,i)=>a[i]-sum(row));
+  for(let i=0;i<a.length;i++){
+    if(residual[i]>=0) continue;
+    for(let k=0;k<a.length&&residual[i]<0;k++){
+      if(residual[k]<=0) continue;
+      const amount=Math.min(-residual[i],residual[k]);
+      const available=sum(matrix[i]);
+      matrix[i].forEach((value,j)=>{
+        const moved=amount*value/available;
+        matrix[i][j]-=moved;
+        matrix[k][j]+=moved;
+      });
+      residual[i]+=amount;
+      residual[k]-=amount;
+    }
+  }
+  return matrix;
+}
+function flows(row){
+  const democrats=row[0], nov=row.at(-1);
+  if(!config.full){
+    const n=Math.max(sum(democrats),sum(nov));
+    return [fit([...democrats,n-sum(democrats)],[...nov,n-sum(nov)],config.rates.at(-1))];
+  }
+  const [,rep,may]=row;
+  const n=Math.max(sum(democrats)+sum(rep),sum(democrats)+sum(may),sum(nov));
+  const republicanFlow=fit([...rep,n-sum(democrats)-sum(rep)],[...may,n-sum(democrats)-sum(may)],config.rates[0]);
+  const first=democrats.map((value,i)=>middle.map((_,j)=>i===j?value:0));
+  republicanFlow.forEach(row=>first.push([0,0,0,...row]));
+  const second=fit([...democrats,...may,n-sum(democrats)-sum(may)],[...nov,n-sum(nov)],config.rates.at(-1));
+  return [first,second];
+}
+function mark(tag,attrs,label){
+  const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+  if(label) node.textContent=label;
+  chart.append(node);
+  return node;
+}
+function draw(){
+  const rows=county.value?config.rows[county.value]:Object.values(config.rows).flat();
+  const links=labels.slice(0,-1).map((stage,k)=>stage.map(()=>labels[k+1].map(()=>0)));
+  for(const row of rows) flows(row).forEach((matrix,k)=>
+    matrix.forEach((values,i)=>values.forEach((v,j)=>links[k][i][j]+=v)));
+  const counts=[links[0].map(sum),...links.map((m,k)=>labels[k+1].map((_,j)=>sum(m.map(row=>row[j]))))];
+  const observed = config.full ? [sum(counts[0].slice(0,7)),sum(counts[1].slice(3,5)),sum(counts[2].slice(0,4))] :
+    [sum(counts[0].slice(0,3)),sum(counts[1].slice(0,4))];
+  document.getElementById('totals').textContent=observed.map((v,i)=>integer(v)+' votos en '+(config.full?['marzo','mayo (GOP)','noviembre'][i]:['marzo','noviembre'][i])).join(' · ');
+  const scale=sum(counts[0])? 345/sum(counts[0]):0;
+  const x=config.full?[160,545,955]:[160,955];
+  const y=counts.map(values=>{
+    let top=55;
+    return values.map(v=>{const start=top;if(v>1e-7)top+=v*scale+21;return start;});
+  });
+  chart.setAttribute('viewBox','0 0 1135 580');
+  chart.replaceChildren();
+  headings.forEach((h,k)=>mark('text',{x:x[k]-(k===0?145:0),y:29,'font-weight':700},h));
+  links.forEach((matrix,k)=>{
+    const from=y[k].slice(),to=y[k+1].slice();
+    matrix.forEach((row,i)=>row.forEach((v,j)=>{
+      if(v<1e-7)return;
+      const a=x[k]+9,b=x[k+1],mid=(a+b)/2,u=from[i],z=to[j],h=v*scale;
+      from[i]+=h;to[j]+=h;
+      const info=labels[k][i]+' → '+labels[k+1][j]+' · ≈'+integer(v);
+      const path=mark('path',{d:`M ${a} ${u} C ${mid} ${u} ${mid} ${z} ${b} ${z} L ${b} ${z+h} C ${mid} ${z+h} ${mid} ${u+h} ${a} ${u+h} Z`,
+        fill:palettes[k][i],'fill-opacity':.42,tabindex:0,'aria-label':info});
+      const title=document.createElementNS(chart.namespaceURI,'title');title.textContent=info;path.append(title);
+    }));
+  });
+  counts.forEach((values,k)=>values.forEach((v,i)=>{
+    if(v<1e-7)return;
+    mark('rect',{x:x[k],y:y[k][i],width:9,height:Math.max(1,v*scale),fill:palettes[k][i]});
+    const inside=k===1&&config.full;
+    mark('text',{x:k===0?x[k]-7:x[k]+15,y:y[k][i]+Math.max(8,v*scale/2)+4,
+      'text-anchor':k===0?'end':'start','font-size':13,'paint-order':'stroke',stroke:inside?'white':'none','stroke-width':4},
+      labels[k][i]+' · '+integer(v));
+  }));
+  document.getElementById('values').innerHTML=links.map((matrix,k)=>
+    '<table><caption>'+headings[k]+' → '+headings[k+1]+'</caption><tr><th>Origen</th>'+
+    labels[k+1].map(name=>'<th>'+name+'</th>').join('')+'</tr>'+
+    matrix.map((row,i)=>'<tr><th>'+labels[k][i]+'</th>'+row.map(v=>'<td>'+integer(v)+'</td>').join('')+'</tr>').join('')+
+    '</table>').join('');
+}
+county.addEventListener('change',draw);
+draw();
+</script>
+</html>

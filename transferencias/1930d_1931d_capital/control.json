@@ -1,0 +1,70 @@
+{
+ "fuente": "Cantón y Jorrat, CD de Elecciones en la ciudad, planillas 45 y 46",
+ "base_medida": "Padrón; residual = inscriptos menos el voto de las listas desglosadas",
+ "comunes": 20,
+ "usados": 20,
+ "unidades_por_provincia": {
+  "01": {
+   "circuitos": 0,
+   "grupos_circuitos": 0,
+   "departamentos": 20
+  }
+ },
+ "electores_origen_usados": 345383,
+ "electores_origen_total": 345383,
+ "electores_destino_usados": 374131,
+ "electores_destino_total": 374131,
+ "votos_de_lista_superan_votantes": {
+  "1930": [
+   2,
+   6,
+   8,
+   9,
+   11,
+   14
+  ],
+  "1931": []
+ },
+ "validacion_cruzada_pp": {
+  "0.0002": 1.9917,
+  "2e-05": 1.864,
+  "2e-06": 1.7745,
+  "2e-07": 1.7738,
+  "0": 1.872
+ },
+ "lambda": 2e-06,
+ "rmse_destino_pp": 1.2500080203527033,
+ "votos_distintos_vs_calvo": 70027,
+ "votos_total": 374130,
+ "marginal_origen": {
+  "UCR (yrigoyenista)": 83228,
+  "Partido Socialista": 83070,
+  "Socialistas independientes": 109320,
+  "Salud Pública": 12306,
+  "Otras listas": 6702,
+  "Sin voto de lista desglosado": 50757
+ },
+ "marginal_destino": {
+  "Partido Socialista": 171411,
+  "Socialistas independientes": 90604,
+  "Salud Pública": 8109,
+  "Otras listas": 8869,
+  "Sin voto de lista desglosado": 95138
+ },
+ "marginal_destino_provincia": {
+  "01": {
+   "Partido Socialista": 171411,
+   "Socialistas independientes": 90604,
+   "Salud Pública": 8109,
+   "Otras listas": 8869,
+   "Sin voto de lista desglosado": 95138
+  }
+ },
+ "marginal_destino_estimada": {
+  "Partido Socialista": 171437,
+  "Socialistas independientes": 91008,
+  "Salud Pública": 8483,
+  "Otras listas": 8935,
+  "Sin voto de lista desglosado": 94268
+ }
+}

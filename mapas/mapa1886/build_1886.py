@@ -295,6 +295,84 @@ for version, tile, lab in (('PU', 'P.U.', 'según los Partidos Unidos'), ('POL',
                       legend=dict(keys=KEYS)))
 SOLID = sorted(p for p in ELECTORES if p not in ('Buenos Aires', 'Capital'))
 
+# ---------------------------------------------------------------- Jujuy, diputado nacional (7 de febrero de 1886)
+# Acta de la Junta Escrutadora del 6 de mayo de 1886, expediente 14-D-1886 de la Cámara de Diputados (jujuy_dip_1886.csv).
+PAD, BUS = 'PAD', 'BUS'
+CAND[PAD] = dict(n='Manuel Padilla', sub='Electo · sin partido en la Wikipedia', base='#0097a7', logo='MP')
+CAND[BUS] = dict(n='Plácido S. de Bustamante', sub='Sin partido en la Wikipedia', base='#f59e0b', logo='PSB')
+OTR_F, FUERA = '#8a8a8a', '#eeeeee'
+WIKI_JUJ = {PAD: 2314, BUS: 615, 'otros': 2}      # tabla «Resultados por provincia» de la Wikipedia (legislativas de 1886)
+FUENTE_J = ('Acta de la Junta Escrutadora de Jujuy, 6 de mayo de 1886 (expediente 14-D-1886 de la Cámara de Diputados, copia de Wayback). '
+            'Elección de un diputado nacional, 7 de febrero de 1886.')
+JUJ = {}
+for r in csv.DictReader(open(HERE / 'jujuy_dip_1886.csv', encoding='utf-8')):
+    d = JUJ.setdefault(norm(r['departamento']), dict(p=0, b=0, o=0, notas=[], series=[]))
+    d['p'] += int(r['padilla']); d['b'] += int(r['bustamante']); d['o'] += int(r['otros'])
+    if r['serie']:
+        d['series'].append(f"{r['serie']}.ª serie: Padilla {r['padilla']}, Bustamante {r['bustamante']}")
+    if r['nota']:
+        d['notas'].append(r['nota'])
+SUMA_J = {PAD: sum(d['p'] for d in JUJ.values()), BUS: sum(d['b'] for d in JUJ.values()), 'otros': sum(d['o'] for d in JUJ.values())}
+assert SUMA_J == WIKI_JUJ, SUMA_J                  # el acta por departamento cierra con el total del acta y con la Wikipedia
+JUJ_SIN = {'sanpedro': 'San Pedro no figura en el escrutinio de la Junta (solo se mencionan protestas de sus ciudadanos).',
+           'pericodelcarmen': 'Perico del Carmen: la Junta resolvió no incluir sus dos actas en el cómputo y elevarlas a la Cámara.'}
+jujuy_units = {norm(u['name']) for u in U if u['prov'] == 'Jujuy'}
+assert set(JUJ) | set(JUJ_SIN) == jujuy_units, (set(JUJ) | set(JUJ_SIN)) ^ jujuy_units
+
+
+def juj_rec(p, b, o, note):
+    d = p + b + o
+    lines = sorted([[PAD, p, round(100 * p / d, 2)], [BUS, b, round(100 * b / d, 2)]], key=lambda x: -x[1])
+    lines = [l for l in lines if l[1]]
+    return dict(lines=lines, metrics=[['Votos escrutados', fmt(d)]] + ([['Otros', str(o)]] if o else []), note=note,
+                w=lines[0][0], q=lines[0][2])
+
+
+def unit_dip(i, u):
+    if u['kind'] == 'malvinas':
+        return dict(fill='#a9a9a9', lines=[], note='Islas Malvinas.')
+    if u['prov'] in TERR:
+        return dict(fill=GREY_T, lines=[], note='Territorio nacional: sin representación en el Congreso.')
+    if u['prov'] != 'Jujuy':
+        return dict(fill=FUERA, lines=[], note='Este modo solo trae Jujuy, la única provincia con acta por departamento transcripta.')
+    k = norm(u['name'])
+    if k in JUJ_SIN:
+        return dict(fill=GREY_N, lines=[], note=JUJ_SIN[k] + ' ' + FUENTE_J)
+    d = JUJ[k]
+    note = FUENTE_J
+    if d['series']:
+        note += ' ' + '; '.join(d['series']) + '.'
+    if d['notas']:
+        note += ' ' + '; '.join(n[0].upper() + n[1:] for n in d['notas']) + '.'
+    return juj_rec(d['p'], d['b'], d['o'], note)
+
+
+def prov_dip(p):
+    if p in TERR:
+        return dict(fill=GREY_T, lines=[], note='Territorio nacional.')
+    if p != 'Jujuy':
+        return dict(fill=FUERA, lines=[], note='Este modo solo trae Jujuy.')
+    return juj_rec(WIKI_JUJ[PAD], WIKI_JUJ[BUS], WIKI_JUJ['otros'],
+                   'Total de la Wikipedia, igual al del acta: Padilla 2.314, Sánchez de Bustamante 615, Juan A. Prado 1 y Pablo A. Prado 1. ' + FUENTE_J)
+
+
+dj = sum(WIKI_JUJ.values())
+cands_j = [dict(code=c, votes=WIKI_JUJ[c], pct=round(100 * WIKI_JUJ[c] / dj, 2)) for c in (PAD, BUS)]
+MODES.append(dict(
+    id='dipjuj', tile='JUJUY', set='2', pie1='Jujuy: diputado nacional',
+    solid=sorted(p for p in PROVS if p != 'Jujuy' and p not in TERR),
+    note=('Otra elección: diputado nacional por Jujuy, 7 de febrero de 1886 (la presidencial fue en abril). ' + FUENTE_J +
+          ' El acta da los votos de cada departamento en letras; la suma por departamento cierra exacto con el total del acta y con la tabla '
+          'de la Wikipedia (Padilla 2.314, Sánchez de Bustamante 615, dos votos sueltos). La Wikipedia no atribuye partido a ninguno de los dos: '
+          'van por candidato, con colores que no son los del PAN ni los de los Partidos Unidos. Capital suma sus tres series. '
+          'Perico del Carmen (dos actas no computadas por la Junta) y San Pedro (sin cifras en el acta) quedan en beige. '
+          'Santa Catalina: la cifra de Bustamante está enmendada; se lee «ciento dos». Las demás provincias no tienen datos por departamento en este modo.'),
+    units=[unit_dip(i, u) for i, u in enumerate(U)],
+    prov={p: prov_dip(p) for p in PROVS},
+    national=dict(cands=cands_j, slices=[dict(code=c['code'], v=c['votes']) for c in cands_j] + [dict(fill=OTR_F, v=WIKI_JUJ['otros'])],
+                  partp=None, metrics=[['Votos escrutados', fmt(dj)], ['Bancas en juego', '1'], ['Departamentos con cifras', f'{len(JUJ)} de {len(jujuy_units)}']]),
+    legend=dict(keys=[[GREY_N, 'Sin cifras en el acta'], [FUERA, 'Fuera de este modo'], [GREY_T, 'Territorio nacional']])))
+
 # ---------------------------------------------------------------- SVG
 body = [('<defs>'
          '<pattern id="h_pan" patternUnits="userSpaceOnUse" width="1.6" height="1.6" patternTransform="rotate(45)">'
@@ -346,6 +424,9 @@ INSETS = [
          fit="meet", noframe=True, lx=1728, noclip=True, so=2.6),
 ]
 INSETS = [I for I in INSETS if I]   # sin Tucumán: la provincia va en color sólido
+MODES[-1]['insets'] = [dict(id="juj", label="Jujuy", f=[1330, 800, 480, 540],
+                             win=window(bbox_of([i for i, u in enumerate(U) if u['prov'] == 'Jujuy']), 480 / 540, 0.04),
+                             show=["d", "pb"], sd=2.2, sp=3.2)]
 for w in (INSETS[0]["win"],):
     body.append('<rect class="mk" x="%s" y="%s" width="%s" height="%s"/>' % tuple(f2(v) for v in w))
 
@@ -369,7 +450,8 @@ ds = dict(
     title="Elecciones presidenciales de Argentina de", year="1886",
     labels=dict(pie1="Voto conocido: Bs. As. y Capital", pie2=""),
     exterior=False, candidates=CAND,
-    sets={"1": dict(label="1886", subtitle="Voto popular · deptos. 1895")},
+    sets={"1": dict(label="PRES.", subtitle="Voto popular · deptos. 1895"),
+          "2": dict(label="JUJUY", subtitle="Diputado por Jujuy · 7 de febrero", title="Elecciones legislativas de Argentina de")},
     modes=MODES, insets=INSETS,
     territories=[dict(n=disp[i], p=u['prov'], k=u['kind']) for i, u in enumerate(U)],
     solid=SOLID,
@@ -396,7 +478,12 @@ sub('<g id="pv" transform="matrix(0.1448 0 0 0.1448 55.7 599.8)" style="--spf:9.
 sub("#frontiers,.pb,.out,.out2,.antf,.antg,.mal{pointer-events:none}", "#frontiers,.pb,.out,.out2,.antf,.antg,.mal,.cn,.mk{pointer-events:none}\n.cn{display:var(--v-cn,none);fill:#616261;font-size:24px;font-weight:700}\n.mk{display:var(--v-mk,none);fill:none;stroke:#616261;stroke-width:1.4}")
 i0 = tpl.index("const INSETS=[")
 i1 = tpl.index("];", i0) + 2
-tpl = tpl[:i0] + "const INSETS=DATA.insets||[];" + tpl[i1:]
+tpl = tpl[:i0] + "let INSETS=DATA.insets||[];" + tpl[i1:]
+# Recuadros y título propios de un modo (Jujuy, diputados).
+sub("function setMode(m){MODE=m;recolor();", "function setMode(m){MODE=m;INSETS=MODES[m].insets||DATA.insets||[];drawInsets();recolor();")
+sub("drawInsets();drawCabaBubble();drawExterior();", "INSETS=MODES[MODE].insets||DATA.insets||[];drawInsets();drawCabaBubble();drawExterior();")
+sub("const sw=(t.length>6)?68:48,xx=xs[i];", "const sw=(t.length>6)?68:48,xx=(i?drawTiles._x:1262);drawTiles._x=xx+sw+6;")   # tres pestañas sin pisarse
+sub('const title=DATA.title||"",year=String(DATA.year||"");', 'const title=(SETS[MODES[MODE].set||"1"]||{}).title||DATA.title||"",year=String(DATA.year||"");')
 sub('<defs><clipPath id="mapclip"><path clip-rule="evenodd" d="M570 100h840v1540h-840z M570 300h80v185h-80z M570 545h79v159h-79z M1247 785h163v320h-163z M1247 1166h163v452h-163z M985 1200h200v320h-200z"/></clipPath></defs>',
     '<defs><clipPath id="mapclip"><path id="clippath" clip-rule="evenodd" d="M570 100h840v1540h-840z"/></clipPath></defs>')
 sub("function drawInsets(){", """function clipHoles(){
@@ -421,6 +508,8 @@ sub("""  const LG=MODES[MODE].legend;                                   // leyen
   const KEYS=LG0&&LG0.keys?LG0:null;
   const USED=c=>[...document.querySelectorAll('#B .d,#B .dc')].some(e=>(e.getAttribute("fill")||"").toLowerCase()===c.toLowerCase());
   """)
+sub("const SOL=new Set(DATA.solid||[]);", "const SOL=new Set(MODES[MODE].solid||DATA.solid||[]);")
+sub('$("#barnote").textContent=MODES[MODE].note||"";', '$("#barnote").textContent=MODES[MODE].note||"";{const p1=$("#pie1");if(p1)p1.textContent=MODES[MODE].pie1||LAB.pie1;}')
 sub("const rows=(LG&&LG.bars===false)?[]:N.cands;", "const rows=(LG0&&LG0.bars===false)?[]:N.cands;")
 sub("""$("#pie1").textContent=LAB.pie1;$("#pie2").textContent=LAB.pie2;""", """$("#pie1").textContent=LAB.pie1;$("#pie2").textContent=LAB.pie2;$("#pie1").setAttribute("x",184);""")
 tpl = tpl.replace("{{MAIN_S}}", "1").replace("{{MAIN_TX}}", "0").replace("{{MAIN_TY}}", "0")
@@ -430,6 +519,8 @@ html = (tpl.replace("{{MAP}}", "".join(body)).replace("{{PV}}", "".join(pv))
 
 
 control = dict(unidades=len(U), filas=len(filas), filas_con_poligono=len(fila_de), filas_sin_poligono=sin_poligono,
-               suma_filas=SUMA, total_impreso=PRINTED, parroquias=len(CAP))
+               suma_filas=SUMA, total_impreso=PRINTED, parroquias=len(CAP),
+               jujuy_dip=dict(departamentos_con_cifras=len(JUJ), sin_cifras=sorted(JUJ_SIN), suma_acta=SUMA_J, wikipedia=WIKI_JUJ,
+                              ganadores=dict(Counter(unit_dip(i, u).get('w') for i, u in enumerate(U) if u['prov'] == 'Jujuy'))))
 (HERE / "CONTROL_1886.json").write_text(json.dumps(control, ensure_ascii=False, indent=1), encoding="utf-8")
 print(json.dumps(control, ensure_ascii=False))

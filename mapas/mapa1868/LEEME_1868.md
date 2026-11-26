@@ -35,3 +35,16 @@ Resultados por departamento en las otras provincias. Para 1868 conviene empezar 
 - Tucumán: tono claro de Elizalde. Ganó la lista del club El Pueblo y la Legislatura proclamó a sus 10 electores; las actas del colegio llegaron tarde y la Wikipedia no las computa (Amenta; *Nación Argentina*, 30 de abril).
 - San Luis: nota con el voto popular (Elizalde ganó por 163 votos, *Nación Argentina*, 30 de abril), sin cifras por lista; el color sigue siendo el de sus electores (Sarmiento).
 - Pendiente: Mercedes, Club Libertad, 37 en el CSV contra 57 en un informe externo; el OCR del 21 de abril no se lee.
+
+## Agregados del 26-nov-2026 (relevamiento 1809-1870)
+Fuente: `transcripciones/1809_1870_relevamiento/06_1862_1870/presidencial_1868_interior_y_ciudad_lna.csv`.
+- **Ciudad**: la ficha de las parroquias lista los 28 candidatos a elector con sus votos (14 del Club Popular, 1.186 a 1.034; 14 del Club Libertad, 977 a 720). Catedral al Norte («por falta de concurrentes») y Barracas al Norte («por no haber asistido los conjueces») no se escrutaron: van en beige. Barracas al Norte se pinta sobre Santa Lucía, su sucesora en la capa de 1872 (identificación estimada, la misma que en `mapa1856`).
+- **Mendoza Capital**: Sarmiento 33 votos (*Nación Argentina*, 8 de mayo). El diario dice que solo hubo elección en seis departamentos.
+- **San Luis por sección** (*Nación Argentina*, 29 de abril): Capital, 2.º, 5.º, 6.º y 7.º para Elizalde-Paunero; el 4.º para la oposición; el 3.º (Villa Mercedes y El Morro) impugnado; el 8.º sin elección. Solo la Capital y el 3.º (Morro) se identifican con departamentos de 1869. Los demás números no, así que van en la ficha y no en el mapa.
+- **Modo PRENSA**: muestra quién ganó la elección primaria según la prensa, sin cifras.
+  - *La Patria*, 2 de mayo: Sarmiento en Córdoba, Mendoza, San Juan y Salta.
+  - *Nación Argentina*: Elizalde en La Rioja y Catamarca. San Luis queda rayada como disputada, porque *La Patria* la da a Sarmiento.
+  - Tucumán: Elizalde (Amenta).
+  - Paraná: Urquiza.
+  - Santa Fe, Santiago del Estero y Jujuy, en beige: sin noticia.
+  - Cada ficha provincial lleva el colegio que reclamaba cada diario el 3 de mayo: *La Tribuna* le cuenta 43 a Sarmiento y *Nación Argentina* 94 a Elizalde. San Juan figura en las dos cuentas.

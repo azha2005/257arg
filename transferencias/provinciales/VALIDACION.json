@@ -1,5 +1,5 @@
 {
-  "cruces": 52,
+  "cruces": 55,
   "distritos_2025_con_datos": 9,
   "distritos_2025_pendientes": [
     "Formosa"
@@ -524,6 +524,36 @@
       "filas_inciertas": 6,
       "conservacion": true,
       "matrices_estocasticas": true
+    },
+    {
+      "id": "chubut_gob2023_dn2025",
+      "unidades": 47,
+      "origen": 472806,
+      "destino": 480484,
+      "cobertura_provincial": 0.9969720100708077,
+      "filas_inciertas": 7,
+      "conservacion": true,
+      "matrices_estocasticas": true
+    },
+    {
+      "id": "santacruz_gob2023_dn2025",
+      "unidades": 35,
+      "origen": 262185,
+      "destino": 271130,
+      "cobertura_provincial": 0.9871125869702719,
+      "filas_inciertas": 5,
+      "conservacion": true,
+      "matrices_estocasticas": true
+    },
+    {
+      "id": "santacruz_gob2023_dn2025_sublemas",
+      "unidades": 35,
+      "origen": 262185,
+      "destino": 271130,
+      "cobertura_provincial": 0.9871125869702719,
+      "filas_inciertas": 14,
+      "conservacion": true,
+      "matrices_estocasticas": true
     }
   ],
   "visor": [
@@ -887,6 +917,27 @@
     {
       "id": "misiones_prov2025_dn2025_municipios",
       "flujos": 81,
+      "rotulos_dentro": true,
+      "variantes": true,
+      "seleccion_bidireccional": true
+    },
+    {
+      "id": "chubut_gob2023_dn2025",
+      "flujos": 62,
+      "rotulos_dentro": true,
+      "variantes": true,
+      "seleccion_bidireccional": true
+    },
+    {
+      "id": "santacruz_gob2023_dn2025",
+      "flujos": 50,
+      "rotulos_dentro": true,
+      "variantes": true,
+      "seleccion_bidireccional": true
+    },
+    {
+      "id": "santacruz_gob2023_dn2025_sublemas",
+      "flujos": 150,
       "rotulos_dentro": true,
       "variantes": true,
       "seleccion_bidireccional": true

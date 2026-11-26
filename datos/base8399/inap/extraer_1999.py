@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pasa a CSV los porcentajes por departamento de 1999 de la base del INAP (Reforma Politica, «Datos Departamentales 1999»).
 
-    python datos/base8399/inap/extraer_1999.py [carpeta]      (por defecto andytow/, en la raiz del proyecto)
+    python datos/base8399/inap/extraer_1999.py [carpeta]      (por defecto datos/andytow/)
 
 Escribe 1999_<cargo>_pct.csv (provincia, departamento, sigla, partido, codigo, pct). Es el escrutinio provisorio de INDRA
 y trae solo porcentajes sobre votos positivos, sin votos ni totales: ver LEEME.md.
@@ -10,7 +10,7 @@ import csv, os, sys
 import xlrd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "..", "..", "andytow")
+SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "..", "andytow")
 FILES = {"presidente": "1999 Presidente.xls", "diputados": "1999 diputados nacionales.xls",
          "gobernador": "1999 Gobernador.xls", "diputados_prov": "1999 Diputados Provinciales.xls"}
 

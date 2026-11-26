@@ -1,0 +1,67 @@
+{
+ "fuente": "Cantón y Jorrat, CD de Elecciones en la ciudad, planillas 45 y 47",
+ "base_medida": "Padrón; residual = inscriptos menos el voto de las listas desglosadas",
+ "comunes": 20,
+ "usados": 20,
+ "unidades_por_provincia": {
+  "01": {
+   "circuitos": 0,
+   "grupos_circuitos": 0,
+   "departamentos": 20
+  }
+ },
+ "electores_origen_usados": 345383,
+ "electores_origen_total": 345383,
+ "electores_destino_usados": 374131,
+ "electores_destino_total": 374131,
+ "votos_de_lista_superan_votantes": {
+  "1930": [
+   2,
+   6,
+   8,
+   9,
+   11,
+   14
+  ],
+  "1931": []
+ },
+ "validacion_cruzada_pp": {
+  "0.0002": 2.3452,
+  "2e-05": 2.3037,
+  "2e-06": 2.3482,
+  "2e-07": 2.3993,
+  "0": 2.4487
+ },
+ "lambda": 2e-05,
+ "rmse_destino_pp": 1.7287464099664342,
+ "votos_distintos_vs_calvo": 29498,
+ "votos_total": 374131,
+ "marginal_origen": {
+  "UCR (yrigoyenista)": 83228,
+  "Partido Socialista": 83070,
+  "Socialistas independientes": 109320,
+  "Salud Pública": 12306,
+  "Otras listas": 6702,
+  "Sin voto de lista desglosado": 50757
+ },
+ "marginal_destino": {
+  "De la Torre (Alianza)": 166350,
+  "Justo (Concordancia)": 126376,
+  "Giacobini (Salud Pública)": 3278,
+  "Sin voto de lista desglosado": 78127
+ },
+ "marginal_destino_provincia": {
+  "01": {
+   "De la Torre (Alianza)": 166350,
+   "Justo (Concordancia)": 126376,
+   "Giacobini (Salud Pública)": 3278,
+   "Sin voto de lista desglosado": 78127
+  }
+ },
+ "marginal_destino_estimada": {
+  "De la Torre (Alianza)": 166510,
+  "Justo (Concordancia)": 126792,
+  "Giacobini (Salud Pública)": 5330,
+  "Sin voto de lista desglosado": 75499
+ }
+}
