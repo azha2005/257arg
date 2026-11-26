@@ -2,14 +2,14 @@
 
 Atlas electoral presidencial de Argentina por departamento, en el estilo de Wikipedia 1999, para la
 ucronía en la que Argentina gana la guerra de Malvinas. Todos los archivos de este atlas viven en
-`deepseek/`; no se modificó ningún archivo existente del repositorio.
+`mapas/mapa1987deepseek/`; no se modificó ningún archivo existente del repositorio.
 
 - **Escenario**: elección presidencial de 1987, Colegio Electoral de 600 miembros.
-- **Fuente de los totales**: `deepseek/Argentina 1987.xlsx`, aportado por el usuario.
+- **Fuente de los totales**: `mapas/mapa1987deepseek/Argentina 1987.xlsx`, aportado por el usuario.
 - **Reparto departamental**: estimación, no voto observado (ver «Método»).
-- **Generador**: `python deepseek/build_deepseek.py`.
-- **Salidas**: `deepseek/atlas_1987_ucronia.html` y `deepseek/dataset_1987_ucronia.json`.
-- **Capturas**: `deepseek/img/m_gan.png`, `m_mon.png`, `m_ucr.png`, `m_pj.png`, `m_pds.png`.
+- **Generador**: `python mapas/mapa1987deepseek/build_deepseek.py`.
+- **Salidas**: `mapas/mapa1987deepseek/atlas_1987_ucronia.html` y `mapas/mapa1987deepseek/dataset_1987_ucronia.json`.
+- **Capturas**: `mapas/mapa1987deepseek/img/m_gan.png`, `m_mon.png`, `m_ucr.png`, `m_pj.png`, `m_pds.png`.
 
 ## Resultado nacional
 
@@ -127,7 +127,7 @@ Colores:
 
 | Fuerza | Color | Logo |
 |---|---|---|
-| MON | `#00838f` (verde azulado) | `deepseek/logos/Logo_Mon.svg` (aportado por el usuario) |
+| MON | `#00838f` (verde azulado) | `mapas/mapa1987deepseek/logos/Logo_Mon.svg` (aportado por el usuario) |
 | UCR | `#e10019` (rojo) | `logos/Escudo_de_la_UCR.svg` |
 | PJ | `#318ce7` (azul) | `logos/Flag_of_the_Justicialist_Party_(square_version).svg` |
 | PDS | `#2e7d32` (verde) | sigla `PDS` |
@@ -135,7 +135,7 @@ Colores:
 | MID | `#0f2b3d` (azul petróleo) | `logos/Logo_MID.svg` |
 | Otros | `#9a9a9a` (gris) | — |
 
-El logo de MON se copió a `deepseek/logos/Logo_Mon.svg` para no depender de una ruta externa. Es el
+El logo de MON se copió a `mapas/mapa1987deepseek/logos/Logo_Mon.svg` para no depender de una ruta externa. Es el
 archivo que aportó el usuario; su procedencia y licencia no están documentadas en el repositorio, así
 que este atlas es de uso local y **no se preparó para Commons**. Los logos de UCR, PJ, PI y MID son
 los de época ya usados por los atlas del proyecto; PDS no tiene logo de época y lleva sigla.
@@ -208,7 +208,7 @@ el tono más claro, 0 %). Los electores por fuerza de cada provincia están en l
 ## Cómo regenerar
 
 ```
-python deepseek/build_deepseek.py
+python mapas/mapa1987deepseek/build_deepseek.py
 python deepseek/validar.py
 ```
 
@@ -217,7 +217,7 @@ ganadas, la torta y que no queden unidades sin dato; no escribe archivos.
 
 Requiere `openpyxl`, `numpy`, `scipy`, `shapely`, `resvg_py` y `Pillow` (los mismos que usan los
 constructores del proyecto). El build lee la plantilla y la geometría del repositorio, escribe el HTML
-y el dataset en `deepseek/`, y aplica `comun/logos_al_ras.py` solo al HTML generado. No escribe en
+y el dataset en `mapas/mapa1987deepseek/`, y aplica `comun/logos_al_ras.py` solo al HTML generado. No escribe en
 `mapas/`, `comun/` ni `sitio/`.
 
 Para volver a tomar las capturas:

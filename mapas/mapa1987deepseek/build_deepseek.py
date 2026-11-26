@@ -7,14 +7,14 @@ Los totales provinciales salen del xlsx aportado por el usuario (`Argentina 1987
 el reparto por departamento es una ESTIMACIÓN a partir de la base de diputados de 1987
 (y del presidential de 1989 para Tierra del Fuego), con IPF y redondeo controlado.
 
-    python deepseek/build_deepseek.py
+    python mapas/mapa1987deepseek/build_deepseek.py
 
-Salidas: deepseek/atlas_1987_ucronia.html + deepseek/dataset_1987_ucronia.json
+Salidas: mapas/mapa1987deepseek/atlas_1987_ucronia.html + dataset_1987_ucronia.json
 No modifica ningún archivo existente del repositorio.
 """
 import os as _os, sys as _sys
 HERE = _os.path.dirname(_os.path.abspath(__file__))
-ROOT = _os.path.dirname(HERE)
+ROOT = _os.path.dirname(_os.path.dirname(HERE))   # mapas/mapa1987deepseek/ -> raíz
 M1987 = _os.path.join(ROOT, "mapas", "mapa1987")
 _sys.path[:0] = [_os.path.join(ROOT, "comun"), M1987]
 

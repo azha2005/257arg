@@ -1,7 +1,7 @@
 """Regresión de los parches de publicación; no necesita datos externos.
 
 python sitio/verificar_rendimiento.py
-python sitio/verificar_rendimiento.py --navegador scratch_perf/despues
+python sitio/verificar_rendimiento.py --navegador _local/scratch/scratch_perf/despues
 La segunda opción usa Playwright y Chrome instalados y un sitio ya construido.
 """
 import argparse

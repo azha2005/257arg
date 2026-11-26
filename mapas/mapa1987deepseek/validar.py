@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Controles de cierre del atlas ucrónico de 1987.
 
-    python deepseek/validar.py
+    python mapas/mapa1987deepseek/validar.py
 
 Lee el xlsx y el dataset generado, y comprueba los totales que el build ya asegura:
 provincias, partidos, electores, unidades ganadas y la torta. No escribe archivos.
