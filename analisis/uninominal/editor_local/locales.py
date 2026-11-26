@@ -53,31 +53,51 @@ def preparar_locales(data_path, write_js):
     reference = set(loaded[0][-1].index)
     coverage = {}
     for district, indec in (("01", "02"), ("02", "06")):
-        base = read_script(data_path / f"{district}-radios.js", "recibirBase")
-        ids = sorted(code for code in reference if code.startswith(indec))
-        units = {row[0]: row[2] for row in base["unidades"]}
-        if not set(ids) <= units.keys():
-            raise ValueError(f"{district}: hay radios de los atlas sin polígono en el editor")
-        definitions, arrays = [], []
-        offset = 0
-        for key, label, method, candidates, votes in loaded:
-            slice_ = votes.loc[ids]
-            parties = [name for name, total in slice_.sum().items() if total > 0]
-            definitions.append({
-                "id": key, "nombre": label, "desde": offset, "metodo": method,
-                "partidos": [candidates[code]["n"] for code in parties],
-                "colores": [candidates[code]["base"] for code in parties],
-            })
-            arrays.append(slice_[parties].to_numpy())
-            offset += len(parties)
-        rows = {key: row for key, row in zip(ids, np.concatenate(arrays, axis=1).tolist())}
-        write_js(data_path / f"{district}-locales.js", "recibirLocales", {
-            "id": district, "elecciones": definitions, "votos": rows
-        })
-        coverage[district] = len(rows)
-        print(f"{district}: {len(rows):,} de {len(units):,} radios con estimación de los atlas", flush=True)
+        ids = {code for code in reference if code.startswith(indec)}
+        coverage[district] = write_atlas(data_path, write_js, district, loaded, ids)
 
+    from nacional import preparar
+    audit = {}
+    for district, elections, covered_by_election, diagnostics in preparar():
+        ids = set.union(*covered_by_election.values())
+        missing = {key: sorted(ids - covered) for key, covered in covered_by_election.items() if ids != covered}
+        coverage[district] = write_atlas(data_path, write_js, district, elections, ids, missing)
+        audit[district] = {"radios": coverage[district], "elecciones": diagnostics}
+    (data_path.parent / "control_locales.json").write_text(
+        json.dumps(audit, indent=2, ensure_ascii=False) + "\n", encoding="utf8"
+    )
     catalog = read_script(data_path / "catalogo.js", "recibirCatalogo")
+    if set(coverage) != {item["id"] for item in catalog}:
+        raise ValueError("Faltan jurisdicciones en el reparto por locales")
     for item in catalog:
-        item["geolocalizados"] = coverage.get(item["id"], 0)
+        item["geolocalizados"] = coverage[item["id"]]
     write_js(data_path / "catalogo.js", "recibirCatalogo", catalog)
+
+
+def write_atlas(data_path, write_js, district, elections, ids, missing=None):
+    base = read_script(data_path / f"{district}-radios.js", "recibirBase")
+    units = {row[0] for row in base["unidades"]}
+    if not ids or not ids <= units:
+        raise ValueError(f"{district}: radios sin cobertura o sin polígono en el editor")
+    ids = sorted(ids)
+    definitions, arrays = [], []
+    offset = 0
+    for key, label, method, candidates, votes in elections:
+        selected = votes.loc[ids]
+        parties = [name for name, total in selected.sum().items() if total > 0]
+        definitions.append({
+            "id": key, "nombre": label, "desde": offset, "metodo": method,
+            "partidos": [candidates[code]["n"] for code in parties],
+            "colores": [candidates[code]["base"] for code in parties],
+        })
+        arrays.append(selected[parties].to_numpy())
+        offset += len(parties)
+    rows = dict(zip(ids, np.concatenate(arrays, axis=1).tolist()))
+    atlas = {
+        "id": district, "elecciones": definitions, "votos": rows
+    }
+    if missing:
+        atlas["sinCobertura"] = missing
+    write_js(data_path / f"{district}-locales.js", "recibirLocales", atlas)
+    print(f"{district}: {len(rows):,} de {len(units):,} radios con estimación", flush=True)
+    return len(rows)

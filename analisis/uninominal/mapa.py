@@ -23,6 +23,12 @@ MODOS = [("neutral", "plan_radios", "Neutral compacto"), ("proporcional", "plan_
 # cada modo en tres versiones: limites libres (radios), respetando departamentos (distritar.py --deptos) y
 # respetando circuitos electorales (--circuitos, cortes penalizados) y las dos cosas (--deptos --circuitos); dep = 0-3
 PLANES = [(k, c + suf, t, dep) for dep, suf in ((0, ""), (1, "_deptos"), (2, "_circ"), (3, "_dc")) for k, c, t in MODOS]
+# MMP aleman con tamano fijo (13-nov-2026): 120 distritos (reparto.csv c120_mmp, cola_mmp.sh) + 137 de lista; el
+# reparto proporcional se hace en la pagina. cam "m"; los de 257 distritos son cam "u"
+CAM = {c: "u" for _, c, _, _ in PLANES}
+MMP = [(k, "plan_mmp120" + ("" if k == "neutral" else "_" + k) + suf, t, dep) for dep, suf in ((0, ""), (2, "_circ"))
+       for k, _, t in MODOS if k in ("neutral", "proporcional", "peronista", "lla")]
+CAM.update({c: "m" for _, c, _, _ in MMP})
 # UNI_ANTI=1: pagina local aparte (mapa_257_antiperonista.html, elecciones en elecciones_257_anti/) con los
 # gerrymanders antiperonistas guiados por elecciones viejas (distritar.py con UNI_GUIA), junto a los planes por
 # circuitos de referencia. No se publica.
@@ -33,6 +39,7 @@ if ANTI:
             ("2011p", "Antiperonista: presidente 2011"), ("2015", "Antiperonista: diputados 2015"),
             ("2015p", "Antiperonista: presidente 2015"), ("2015b", "Antiperonista: balotaje 2015"),
             ("2019", "Antiperonista: diputados 2019"), ("2019p", "Antiperonista: presidente 2019"))]
+if not ANTI: PLANES += MMP
 XDIR = "elecciones_257_anti" if ANTI else "elecciones_257"
 ELEC = [("23", "General 2023", "UxP", "LLA + JxC"), ("23b", "Balotaje 2023", "Massa", "Milei"),
         ("25", "Diputados 2025", "Fuerza Patria", "LLA")]
@@ -154,7 +161,9 @@ data = {"planes": [], "elec": [{"k": k, "t": t, "d": d, "r": r} for k, t, d, r i
         "ambaBox": [(ax0 - minx) * SN, (maxy - ay1) * SN, (ax1 - ax0) * SN, (ay1 - ay0) * SN],
         "W": 560 * KN, "H": (maxy - miny) * SN, "WA": 620 * KA, "HA": (ay1 - ay0) * SA,
         "nombres": {d: v[0] for d, v in CENSO.items()}, "partidos": PARTIDOS,
-        "familias": {"PER": "Peronismo", "LLA": "La Libertad Avanza"}}
+        "familias": {"PER": "Peronismo", "LLA": "La Libertad Avanza"},
+        # bancas de cada provincia (257 sin la garantia): total fijo del MMP por provincia
+        "bancas": {r.distrito: int(r.c257_sin_garantia) for r in pd.read_csv(os.path.join(HERE, "reparto.csv"), dtype={"distrito": str}).itertuples()}}
 
 bancas = radios.groupby("dist").size()  # se reemplaza abajo
 for clave, carpeta, titulo, dep in PLANES:
@@ -198,12 +207,13 @@ for clave, carpeta, titulo, dep in PLANES:
                    "vp": {e: [[i, int(row[c])] for i, c in enumerate(ORDEN[e]) if row[c] > 0] for e in ORDEN},
                    "n": path(row.geometry, TOL_N / 2, minx, maxy, SN),
                    "a": path(gA[key], TOL_A, ax0, ay1, SA) if enA else ""})
-    data["planes"].append({"k": clave, "t": titulo, "dep": dep, "d": ds})
+    xk = ("m:" if CAM[carpeta] == "m" else "") + f"{clave}|{dep}"
+    data["planes"].append({"k": clave, "t": titulo, "dep": dep, "cam": CAM[carpeta], "xk": xk, "d": ds})
     dx = r.groupby("key")[XCOL].sum().reindex(dis.index)
     for k in XORD:
         m = dx[XCOLS[k]].values.astype(np.int64)
-        XDATA[k]["planes"][f"{clave}|{dep}"] = [[[i, int(v)] for i, v in enumerate(fila) if v > 0] for fila in m]
-    print(clave, len(ds), "distritos; clase A", (dis.clase == "A").sum())
+        XDATA[k]["planes"][xk] = [[[i, int(v)] for i, v in enumerate(fila) if v > 0] for fila in m]
+    print(xk, len(ds), "distritos; clase A", (dis.clase == "A").sum())
 
 data["extra"] = [{"k": k, "t": XDATA[k]["t"]} for k in XORD]
 os.makedirs(os.path.join(HERE, XDIR), exist_ok=True)

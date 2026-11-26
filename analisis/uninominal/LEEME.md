@@ -195,6 +195,18 @@ Bancas del FPV (pluralidad; firmes = más de 55 % contra el segundo):
 
 58 y 67 circuitos partidos. El Frente de Todos conserva la mayoría propia con cualquiera de los dos dibujos: el mejor lo deja en 133 bancas, cuatro arriba de 129.
 
+## MMP alemán con Cámara fija (13-nov-2026, pedido del usuario)
+
+Botón «Sistema → MMP alemán: 120 distritos + 137 de lista». Sigue el sistema de Alemania con la reforma de 2023, aplicada en 2025: el tamaño es fijo y no hay bancas excedentes ni compensatorias.
+
+- **Distritos**: para no agrandar la Cámara se dibujaron 120 distritos en vez de 257 (47 %, como 299 de 630 en Alemania; decisión del usuario). Se repartieron entre provincias en proporción a sus bancas sin la garantía, por restos mayores (`reparto.py` → columna `c120_mmp` de `reparto.csv`): Buenos Aires 34, Córdoba 9, Santa Fe 8, Capital 7, Mendoza y Tucumán 5, las de 5 bancas 2 o 3. Mosaic con los mismos pesos y cuatro modos (neutral, proporcional, gerrymander peronista y LLA), límites libres y por circuitos: `cola_mmp.sh` (`UNI_PLAN=plan_mmp120`, `--reparto c120_mmp`, 4 procesos), planes en `plan_mmp120[_<modo>][_circ]/`. Cada tanda tardó 2-9 minutos: con Mosaic 0.6.2 no hace falta Rust, más hilos ni GPU (ReCom es una cadena secuencial de árboles, no aprovecha una GPU; el cuello es Buenos Aires, una sola provincia por proceso). **Tierra del Fuego** (2 distritos, 238 radios) no tiene partición inicial al 2 %: queda al 7 % (86.036 contra 98.922 habitantes) y la versión por circuitos copia el plan libre.
+- **Voto**: uno solo, que cuenta para el distrito y para la lista (no hay voto dividido en los datos). Fuerzas como en «Todos los partidos»; «Otros» nunca recibe bancas.
+- **Umbral**: 5 % de los votos del país o 3 distritos ganados (la cláusula que restituyó el Tribunal Constitucional en 2024). Sin la excepción de minorías nacionales.
+- **Reparto** (botón «Reparto proporcional»), Sainte-Laguë: «Por provincia», cada provincia conserva sus bancas de `c257_sin_garantia` y las reparte con sus votos (art. 45). «Nacional», 257 bancas en todo el país y después las de cada fuerza a las provincias según sus votos, como las listas de los Länder desde 2023: cambia cuántos diputados tiene cada provincia (con diputados 2025, Buenos Aires 99 y Catamarca 2, con 3 distritos).
+- **Cobertura** (*Zweitstimmendeckung*): en cada provincia una fuerza tiene como máximo tantos diputados de distrito como bancas proporcionales; si ganó más distritos, quedan afuera los ganadores de menor porcentaje. Si la fuerza no pasa el umbral, ninguno entra. En el mapa van rayados y la hoja los lista.
+
+Diputados 2025, neutral con límites libres: por provincia LLA 125, Fuerza Patria 101, Provincias Unidas 23, Innovación Federal 8 (pasa por los distritos), 2 ganadores sin banca (un distrito de La Neuquinidad, bajo el umbral, y uno de Fuerza Patria). Nacional: 124 / 103 / 24 / 6, 7 sin banca (Catamarca, Jujuy, San Juan, Tierra del Fuego). General 2023: por provincia UxP 100, LLA 84, JxC 62, Hacemos 11; nacional 97 / 79 / 63 / 18. **El dibujo casi no importa**: los cuatro planes dan las mismas bancas por fuerza (el reparto sale de los votos). Solo cambia cuántos ganadores quedan sin banca (2 a 4 por provincia, 6 a 12 nacional) y si una fuerza llega a 3 distritos. Totales cotejados con un cálculo independiente en Python sobre los datos de la página.
+
 ## Limitaciones
 
 - Votos uniformes dentro de cada circuito (ver arriba). Para más detalle, `mapas/mapaAMBA2025radios/` prueba el método de Poblaciones/La Nación Data (votos por escuela repartidos a los radios por distancia inversa al cuadrado).
