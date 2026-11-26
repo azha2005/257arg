@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ciudad de Buenos Aires, provinciales de 1866</title>
+<style>
+html,body{margin:0;background:#000;color:#cfd3d8;font-family:Bahnschrift,"DIN Alternate","Segoe UI",Arial,sans-serif}
+body[data-bg="white"]{background:#fff}
+body[data-bg="check"]{background:#fff linear-gradient(45deg,#ddd 25%,transparent 25%,transparent 75%,#ddd 75%),linear-gradient(45deg,#ddd 25%,transparent 25%,transparent 75%,#ddd 75%);background-size:24px 24px;background-position:0 0,12px 12px}
+body{--fg:#d6d9de;--mut:#8d9298;--ink:#616262;--line:#4d4d4d;--ctl:#16181c;--ctlfg:#cfd3d8}
+body[data-bg="white"],body[data-bg="check"]{--fg:#22252a;--mut:#6b7078;--ctl:#eee;--ctlfg:#222;--line:#b5b5b5}
+#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;font-size:14px;position:sticky;top:0;z-index:5;background:inherit}
+#bar .grp{display:flex;gap:6px;align-items:center}
+#bar .sp{flex:1}
+#bar button,#bar select,#bar input{font:inherit;color:var(--ctlfg);background:var(--ctl);border:1px solid var(--line);padding:4px 10px;border-radius:3px}
+#bar button{cursor:pointer}
+#bar button:hover{border-color:#70a6d7}
+#bar input{width:230px}
+#barnote{width:100%;color:var(--mut);font-size:13px;order:9}
+/* tarjeta de resultados: la misma para el hover (mini ventana) y para el clic (fija) */
+[hidden]{display:none !important}
+body{--cbg:rgba(12,13,16,.97);--cfg:#e6e8eb;--cmut:#9aa0a8;--cbd:#5a5e64}
+body[data-bg="white"],body[data-bg="check"]{--cbg:rgba(255,255,255,.98);--cfg:#22252a;--cmut:#6b7078;--cbd:#9a9a9a}
+#card,#tip{position:fixed;background:var(--cbg);color:var(--cfg);border:1px solid var(--cbd);border-radius:4px;padding:11px 14px 12px;font-size:13px;line-height:1.35;box-shadow:0 6px 22px rgba(0,0,0,.35)}
+#card{z-index:20;width:372px;max-height:calc(100vh - 80px);overflow:auto}
+#tip{z-index:30;pointer-events:none;width:320px;display:none}
+#card-x{position:absolute;top:6px;right:8px;font:inherit;font-size:20px;line-height:1;color:var(--cmut);background:none;border:0;cursor:pointer;padding:0 4px}
+#card-x:hover{color:var(--cfg)}
+.c-title{font-size:21px;font-weight:700;line-height:1.1;padding-right:22px}
+.c-sub{color:var(--cmut);font-size:13px;margin:1px 0 7px}
+.c-win{display:flex;align-items:center;gap:7px;font-size:14px;margin-bottom:7px}
+.c-win i{width:11px;height:11px;flex:none}
+.c-met{display:flex;gap:18px;margin:0 0 8px;color:var(--cmut);font-size:12px}
+.c-met b{display:block;color:var(--cfg);font-size:15px}
+.c-row{display:grid;grid-template-columns:1fr 58px 70px;gap:6px;align-items:center;margin:2px 0;font-size:13px}
+.c-row .nm{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-row .nm i{width:9px;height:9px;flex:none}
+.c-row .pc{text-align:right;font-weight:700}
+.c-row .vt{text-align:right;color:var(--cmut)}
+.c-row .bar{grid-column:1/-1;height:4px;background:rgba(128,128,128,.28)}
+.c-row .bar i{display:block;height:100%}
+.c-sec{margin-top:10px}
+.c-cap{font-size:12px;font-style:italic;color:var(--cmut);margin-bottom:2px}
+.c-sec .r{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:2px 0;border-bottom:1px solid rgba(128,128,128,.25)}
+.c-sec .r span:last-child{color:var(--cmut);text-align:right}
+.c-note,.c-hint{margin-top:8px;font-size:11.5px;color:var(--cmut)}
+body.bare #card,body.bare #tip{display:none !important}
+#wrap{max-width:1920px;margin:0 auto;padding:0 14px 24px}
+#atlas{display:block;width:100%;height:auto}
+body.bare #bar{display:none}body.bare #wrap{padding:0;max-width:none}
+</style>
+</head>
+<body data-bg="black">
+<div id="bar">
+  <div class="grp">
+    <select id="c-prov" aria-label="Filtrar provincia"></select>
+    <input id="c-find" placeholder="Buscar parroquia…" aria-label="Buscar departamento" list="c-list" autocomplete="off"><datalist id="c-list"></datalist>
+  </div>
+  <div class="grp">
+    <button id="z-out" title="Alejar">−</button><button id="z-in" title="Acercar">+</button><button id="z-reset" title="Restaurar vista">Restaurar</button>
+  </div>
+  <span class="sp"></span>
+  <div class="grp">
+    <button id="b-bg" title="Cambiar el fondo (el original es transparente)">Fondo: negro</button>
+    <button id="b-svg" title="Guarda el mapa vectorial tal como se ve">Descargar SVG</button>
+    <button id="b-png">Descargar PNG</button>
+    <button id="b-csv" title="Tabla del modo actual: todos los candidatos por departamento">Descargar CSV</button>
+  </div>
+  <div id="barnote"></div>
+</div>
+<div id="wrap">
+<svg id="atlas" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1649" width="1920" height="1649">
+<style>
+#atlas{font-family:Bahnschrift,"DIN Alternate","DIN 1451 Std","Roboto Condensed","Arial Narrow",Arial,sans-serif;font-weight:700}
+#atlas text{text-rendering:geometricPrecision}
+.d,.dc,.rcb,.rcc{stroke:#fff;stroke-linejoin:round;stroke-linecap:round}
+.dc{display:var(--v-dc,none);stroke-width:calc(var(--sd,2px) / var(--k,1))}
+.d{display:var(--v-d,none);stroke-width:calc(var(--sd,2px) / var(--k,1))}
+.rcb{display:var(--v-rcb,none);stroke-width:calc(var(--sd,2px) / var(--k,1))}
+.cabab{display:var(--v-cabab,none);stroke:#fff;stroke-linejoin:round;stroke-width:calc(var(--sd,2px) / var(--k,1))}
+.rcc{display:var(--v-rcc,none);stroke-width:calc(var(--sd,2px) / var(--k,1))}
+.pb{display:var(--v-pb,none);fill:none;stroke:#fff;stroke-linejoin:round;stroke-width:calc(var(--sp,3px) / var(--k,1))}
+.out,.out2{display:var(--v-out,none);fill:none;stroke:#616261;stroke-linejoin:round;stroke-linecap:round;stroke-width:var(--so,3px)}
+.ant{display:var(--v-ant,none);stroke:none}
+.antg{display:var(--v-ant,none);fill:#9c9c9c;stroke:none}
+.antf{display:var(--v-ant,none);fill:none;stroke:#616261;stroke-width:var(--sf,3px)}
+.mal{display:var(--v-mal,none);fill:#a9a9a9;stroke:#1b1b1b;stroke-width:var(--sm,1px)}
+.pf{stroke:#fff;stroke-width:var(--spf,10px);stroke-linejoin:round}
+.cbb{stroke-width:.25px;stroke-linejoin:round}
+#atlas .frame{fill:none;stroke:#616261;stroke-width:3}
+#atlas .lbl{fill:#616261;font-size:24px;text-anchor:middle}
+#atlas .tile{cursor:pointer}
+#atlas .tile rect{fill:rgba(128,128,128,.14);stroke:#616261;stroke-width:2}
+#atlas .tile text{fill:#8a8d90;font-size:14px;text-anchor:middle}
+#atlas .tile.on rect{fill:#70a6d7;stroke:#70a6d7}
+#atlas .tile.on text{fill:#000}
+#atlas [data-i]{cursor:crosshair}
+/* lo que se dibuja encima del mapa no debe capturar el mouse: si no, el hover y el clic nunca llegan a los departamentos */
+#frontiers,.pb,.out,.out2,.antf,.antg,.mal,.sl,.slc,.mk,.ln{pointer-events:none}
+.sl,.slc{fill:#3a3a3a;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-linejoin:round}
+.sl{display:var(--v-sl,none);stroke-width:4px}.slc{display:var(--v-slc,none);stroke-width:calc(3px / var(--zc,1))}
+.sl.n,.slc.n{fill:#616161;font-weight:400}
+.ln{display:var(--v-ln,none);fill:none}
+.slp{display:var(--v-slp,none)}
+.mk{display:var(--v-mk,none);fill:none;stroke:#616261;stroke-width:1.4}
+#atlas.pan [data-i]{cursor:grabbing}
+.sel{stroke:#111;stroke-width:calc(var(--sd,2px) * 3 / var(--k,1))}
+.dim{opacity:.2}
+</style>
+
+<!-- zona del mapa que se puede acercar: el rectángulo menos los recuadros que lo tapan (si no, el mapa ampliado se ve a través de ellos) -->
+<defs><clipPath id="mapclip"><path id="clippath" clip-rule="evenodd" d="M560 100h1360v1549h-1360z"/></clipPath></defs>
+<g clip-path="url(#mapclip)"><g id="zoomg">
+<!-- ===== mapa base: una sola copia, el resto son <use> ===== -->
+<g id="mainwrap" transform="matrix(1 0 0 1 0 0)" style="--v-d:inline;--v-out:inline;--v-sl:inline;--v-mk:inline;--v-ln:inline;--sd:1.5px;--sp:3px;--so:2.6px">
+<g id="B"><defs></defs><path class="d" data-i="0" d="M1273.62 864.34L1276.34 884.48L1279.08 904.61L1281.85 924.74L1284.65 944.84L1287.48 964.92L1290.34 984.96L1294.01 1004.15L1297.71 1023.31L1301.44 1042.43L1305.2 1061.51L1308.99 1080.56L1312.81 1099.57L1316.66 1118.54L1332.02 1116.73L1347.27 1115.08L1362.41 1113.61L1372.97 1108.74L1383.47 1103.97L1393.89 1099.29L1391.23 1115.4L1385.93 1147.53L1383.28 1163.57L1374.81 1176.47L1366.27 1189.48L1357.64 1202.6L1348.93 1215.83L1340.12 1229.19L1325.85 1236.49L1311.47 1243.97L1296.97 1251.61L1282.36 1259.41L1267.64 1267.36L1254.18 1276.05L1240.63 1284.85L1227 1293.76L1213.28 1302.79L1199.49 1311.91L1175.61 1343L1151.39 1374.5L1141.05 1388.55L1120.22 1416.85L1109.72 1431.09L1088.58 1459.75L1073.05 1471.38L1057.46 1483.08L1041.82 1494.82L1026.13 1506.62L1010.4 1518.47L1001.57 1521.31L991.6 1526.84L982.21 1534.04L974.71 1541.94L970.87 1548.27L970.38 1549.68L968.93 1560.44L968.84 1564.57L966.51 1565.53L965.31 1565.42L963.36 1565.84L961.42 1566.45L957.04 1568.04L954.88 1569.27L953.37 1569.39L952.82 1570.02L950.37 1569.95L948.26 1570.97L946.72 1571.55L945.47 1572.51L943.2 1573.15L941.12 1573.57L936.67 1574.24L932.92 1574.59L933.08 1572.32L933.27 1562.54L934.19 1544.07L934.1 1542.82L936.72 1543.35L936.75 1542.95L937.01 1535.76L937.31 1522.25L937.71 1509.13L937.83 1507.2L937.93 1499.75L938 1487.45L938.1 1481L938.24 1470.5L938.24 1466.98L938.3 1463.45L938.37 1449.43L938.51 1438.06L938.64 1432.8L940.61 1432.65L940.25 1424.38L938.74 1424.49L938.8 1423.56L940.19 1423.52L940.38 1414.67L939.15 1414.96L939.3 1413.49L939.66 1412.13L940.19 1398.14L940.73 1383.29L940.71 1381.3L940.81 1367.74L940.74 1355.32L940.95 1351.19L941.47 1337.8L941.48 1330.09L941.53 1321.12L941.4 1314.09L941.55 1312.7L941.75 1299.51L941.83 1295.26L941.81 1292.34L941.07 1273.79L940.79 1252.49L940.34 1247.41L940.25 1245.36L940.47 1231.59L940.6 1220.16L940.62 1217.7L941.45 1201.56L942.26 1186.02L942.38 1182.36L943.3 1161.96L943.66 1152.77L944.07 1144.17L944.15 1140.84L943.83 1126.05L943.62 1113.64L943.55 1110.06L943.05 1098.08L942.92 1096.43L941.57 1074.08L940.74 1061.39L939.4 1043.49L938.31 1029.89L936.54 1008.17L935.25 990.86L933.9 972.23L933.65 969.86L932.42 954.41L931.59 944.24L930.4 930.12L928.72 913.17L927.57 903.1L924.55 904.26L913.6 908.21L908.04 909.83L889.98 914.12L889.41 909.25L887.02 895.88L886.39 892.81L881.86 867.71L880.28 858.13L878.68 846.5L878.52 845.25L877.91 841.64L875.32 824.7L876.91 805.45L877.53 796.96L877.8 794.48L878.36 786.94L879.4 772.58L879.69 770.36L882.48 744.97L884.64 726.21L884.85 723.8L886.67 708.39L887.83 698.4L888.49 693.1L888.79 690.96L889.98 682.03L892.07 665L907.04 665.39L924.92 665.83L928.34 665.94L929.26 647.76L930.1 630.78L930.93 613.85L931.74 596.96L946.29 606.54L960.82 616.17L975.94 614.89L991.03 613.63L1006.11 612.41L1021.16 611.21L1036.19 610.04L1051.87 609.15L1067.53 608.3L1083.16 607.49L1098.76 606.72L1116.09 605.36L1133.39 604.07L1150.66 602.84L1167.88 601.67L1185.06 600.57L1187.8 619.06L1190.53 637.64L1193.24 656.3L1195.93 675.02L1198.62 693.82L1201.3 712.68L1203.97 731.59L1207.48 753.07L1210.99 774.61L1218.01 817.85L1223.5 851.58L1226.26 868.46L1242.12 866.97L1257.9 865.6Z"/><path class="d" data-i="1" d="M968.84 1564.57L968.93 1560.44L970.38 1549.68L970.87 1548.27L974.71 1541.94L982.21 1534.04L991.6 1526.84L1001.57 1521.31L1010.4 1518.47L1026.13 1506.62L1041.82 1494.82L1057.46 1483.08L1073.05 1471.38L1088.58 1459.75L1109.72 1431.09L1120.22 1416.85L1141.05 1388.55L1151.39 1374.5L1175.61 1343L1199.49 1311.91L1213.28 1302.79L1227 1293.76L1240.63 1284.85L1254.18 1276.05L1267.64 1267.36L1282.36 1259.41L1296.97 1251.61L1311.47 1243.97L1325.85 1236.49L1340.12 1229.19L1348.93 1215.83L1357.64 1202.6L1366.27 1189.48L1374.81 1176.47L1383.28 1163.57L1385.93 1147.53L1391.23 1115.4L1393.89 1099.29L1405.79 1092.95L1417.61 1086.74L1429.34 1080.64L1441 1074.65L1452.59 1068.77L1464.11 1062.97L1472.64 1058.22L1481.15 1053.51L1488.67 1072.49L1496.24 1091.4L1503.87 1110.22L1513.16 1104.22L1531.67 1092.29L1553.84 1052.64L1557.47 1052.29L1562.42 1055.63L1566.95 1058.61L1573.56 1063.02L1581.31 1067.54L1582.05 1069.41L1586.47 1069.34L1587.68 1067.78L1600.42 1050.87L1601.01 1050.02L1602.31 1051.45L1611.59 1058.71L1608.67 1062.92L1626.74 1077.08L1629.61 1079.19L1630.49 1079.45L1632.29 1080.97L1644.26 1090.6L1675.01 1114.83L1676.88 1116.42L1677.81 1117.34L1678.51 1117.89L1678.74 1118.27L1680.77 1120.2L1682.04 1121.6L1682.85 1122.34L1683.26 1122.97L1685.06 1124.89L1685.52 1125.65L1686.75 1127.02L1686.98 1127.47L1688.6 1129.67L1689.03 1130.16L1689.5 1131.06L1691.16 1133.29L1692.21 1135L1693.33 1137.08L1693.62 1137.35L1694.38 1138.66L1696.17 1142.24L1697.05 1144.23L1697.78 1146.03L1698.01 1146.42L1698.53 1148.1L1699.09 1149.39L1700.24 1152.35L1700.44 1153.2L1701.29 1155.73L1701.59 1157.03L1702.68 1160.87L1709.36 1183.57L1709.65 1184.75L1709.8 1185.9L1710.13 1185.81L1710.39 1186.71L1710.08 1186.87L1710.34 1187.72L1710.66 1187.62L1710.94 1188.73L1710.63 1188.89L1712.24 1194.48L1711.69 1196.78L1706.29 1217.98L1703.21 1226.19L1695.51 1238.07L1694.19 1238.97L1689.33 1242.06L1672.57 1252.98L1665.09 1263.38L1661.38 1268.45L1648.21 1277.96L1644.5 1277.91L1622 1277.71L1619.88 1277.67L1610.65 1280.77L1606.82 1287.77L1613.11 1300.04L1642.55 1312.34L1646.87 1316.99L1649.88 1326.06L1651.3 1330L1654.81 1340.49L1656.73 1349.18L1656.42 1350.4L1653.41 1363.05L1639.38 1369.04L1626.62 1377.79L1625.27 1379.22L1613.35 1391.23L1609 1396.67L1604.35 1403.34L1605.62 1404.44L1603.29 1406.81L1602.56 1405.87L1595.32 1410.74L1588.33 1411.08L1580.7 1410.8L1576.23 1410.27L1572.32 1411.84L1571.23 1412.38L1567.47 1415.99L1561.63 1420.89L1532.59 1438.39L1531.08 1439.37L1518.96 1447.07L1509.67 1454.49L1506.67 1456.91L1504.19 1463.41L1502.24 1468.28L1506.43 1485.03L1505.03 1490.12L1498.74 1496.18L1495.18 1498.11L1471.55 1511.01L1457.9 1532.51L1456.41 1534.69L1455.64 1535.94L1454.62 1537.28L1453.03 1539.06L1441.65 1541.59L1438.65 1542.22L1429.06 1539.57L1428.32 1539.82L1427.14 1540.44L1426.3 1540.71L1425.7 1541.55L1426.7 1541.61L1426.68 1542.21L1423.48 1541.92L1421.72 1541.36L1420.79 1541.39L1420.42 1541.22L1420.14 1541.44L1419.47 1541.36L1418.44 1540.91L1417.99 1541.08L1417.82 1541.49L1415.93 1541.83L1415.55 1541.6L1415.17 1540.89L1413.97 1540.45L1412.94 1540.8L1411.49 1540.84L1411.01 1541.54L1410.34 1542.19L1410.36 1542.92L1410.75 1543.29L1408.69 1544.05L1403.35 1545.22L1403.16 1544.67L1401.94 1544.96L1400.16 1545.03L1399.38 1545.19L1398.75 1545.57L1397.75 1545.48L1395.78 1545.7L1394.36 1546.2L1392.98 1546.31L1392.27 1546.5L1391.39 1546.3L1390.52 1546.96L1390.28 1547.31L1389.95 1547.27L1390.14 1546.76L1388.77 1546.63L1387.29 1547.08L1386.15 1546.96L1385.57 1547.17L1383.93 1547.27L1383.21 1547.45L1382.74 1547.29L1381.48 1547.32L1380.31 1547.61L1379.84 1547.45L1379.04 1547.44L1378.09 1547.05L1376.23 1546.99L1375.51 1547.05L1374.17 1546.82L1373.64 1546.86L1373.08 1546.5L1371.6 1546.61L1370.97 1546.53L1370.52 1546.7L1369.65 1546.63L1369.29 1547.06L1368.62 1546.97L1368.07 1546.68L1367.4 1546.6L1366.02 1547.57L1354.34 1547.93L1353.35 1548.07L1346.89 1548.3L1343.91 1548.33L1343.06 1548.39L1340.21 1548.41L1335.46 1547.65L1333.86 1547.5L1329.27 1548.05L1323.88 1549.39L1323.58 1548.02L1321.73 1548.89L1320.93 1548.82L1319.19 1549.49L1318.57 1550L1316.66 1551.04L1316.24 1551.57L1316.27 1551.97L1314.76 1553.01L1312.99 1554.08L1312.46 1554.12L1311.78 1554.7L1311.63 1555.31L1310.22 1555.95L1308.72 1557.13L1306.74 1558.87L1303.93 1561.15L1303.32 1561.76L1303.09 1562.27L1302.32 1563.46L1302.29 1563.99L1301.55 1565.58L1301.1 1566.94L1301.13 1567.8L1301.41 1568.05L1299.55 1570.58L1298.82 1570.57L1297.61 1571.99L1297.38 1572.51L1296.05 1573.34L1295.13 1573.38L1294.81 1573.53L1294.57 1574.28L1293.89 1575.26L1293.79 1575.8L1293.49 1576.16L1293.41 1576.89L1293.64 1577.21L1290.51 1581.37L1289.67 1581.63L1288.79 1582.23L1288.2 1583.14L1287.8 1583.17L1287.44 1584.13L1287.53 1584.78L1287.03 1585.22L1286.56 1585.19L1286.42 1585.86L1286.11 1586.22L1285.84 1587.04L1285.18 1587.88L1284.73 1588.05L1283.69 1589.19L1283.24 1589.3L1282 1590.45L1281.62 1590.61L1279.26 1590.93L1276.5 1593.86L1274.45 1594.68L1272.11 1595.26L1270.23 1596.6L1267.96 1595.51L1265.43 1596.1L1264.24 1597.98L1261.35 1599.07L1258.24 1599.97L1255.23 1600.4L1252.81 1601.65L1251.12 1602.97L1247.83 1604.88L1245.13 1606.75L1243.1 1607.9L1240.05 1611.39L1236.96 1615.14L1235.25 1616.14L1233.33 1617.02L1231.43 1618.95L1228.19 1620.8L1226.15 1620.95L1224.04 1621.05L1222.32 1620.98L1218.49 1622L1216.1 1621.92L1214.05 1621.94L1212.38 1620.87L1209.5 1620.29L1206.64 1619.32L1200.97 1618.69L1197.45 1617.56L1196.29 1617.12L1192.98 1613.65L1189.93 1612.69L1187.65 1612.33L1184.65 1612.03L1182.73 1612.77L1180.39 1612.55L1178.12 1613.06L1174.15 1613.16L1170.53 1612.5L1165.95 1610.59L1165.52 1607.44L1164.86 1604.83L1165.04 1603.82L1146.61 1597.99L1145.6 1598.66L1144.77 1599.06L1142.97 1599.73L1141.47 1600.1L1139.53 1599.79L1138.47 1599.74L1138.08 1598.9L1136.69 1598.14L1134.49 1597.91L1132.42 1596.68L1132.31 1593.5L1130.96 1593.2L1129.94 1591.95L1128.67 1589.99L1128.22 1588.43L1127.26 1587.97L1126.28 1587.25L1125.67 1586.16L1124.6 1586.05L1124.1 1585.62L1122.79 1583.99L1121.12 1583.72L1117.52 1582.6L1115.67 1580.02L1114.96 1578.41L1114.44 1578.58L1113.25 1578.54L1112.23 1578.15L1110.09 1577.05L1108.28 1576.73L1107.16 1576.75L1105.28 1576.42L1103.96 1576.46L1101.86 1576.69L1101.36 1576.26L1100.99 1577.42L1099.88 1577.57L1097.68 1577.4L1097.26 1576.24L1096.18 1575.99L1094.5 1576.51L1092.99 1576.63L1091.26 1576.56L1089.15 1576.66L1087.28 1577.2L1085.52 1577.53L1082.79 1578.27L1080.44 1578.71L1079.3 1579.27L1078.73 1580.51L1077.26 1581.28L1075.96 1581.51L1074.28 1582.04L1070.75 1582.64L1069.49 1582.6L1067.94 1583.12L1066.66 1582.82L1065.29 1583.99L1064.87 1585.35L1063 1586.02L1059.92 1586.45L1059.67 1585.74L1058.52 1585.37L1057.41 1585.58L1056.12 1585.22L1054.33 1585.09L1053.2 1585.11L1050.84 1585.29L1049.36 1585.07L1046.72 1584.27L1040.74 1583.07L1038.86 1583.47L1036.79 1583.3L1035.03 1582.7L1032.86 1581.14L1030.1 1580.55L1027.64 1579.54L1026.26 1578.79L1024.39 1577.6L1022.44 1577.28L1020 1576.41L1018.41 1572.94L1017.67 1573.6L1016.96 1572.98L1016.84 1571.47L1014.93 1569.82L1014.17 1569.28L1011.73 1569.46L1010.9 1569L1009.83 1568.88L1009.01 1568.41L1008.42 1568.52L1008.09 1567.75L1007.51 1567.92L1007.27 1568.27L1005.4 1567.09L1003.76 1566.42L1002.98 1566.61L1003.44 1568.3L1001.09 1567.82L999.2 1567.3L998.68 1566.6L995.47 1565.25L993.79 1564.98L992.11 1563.72L989.38 1563.52L986.89 1562.98L984.6 1563.22L983.34 1563.19L981.14 1563.02L979.75 1563.06L977.17 1563.86L975.83 1563.69L974.84 1563.7L972.9 1564.31Z"/><path class="d" data-i="2" d="M1523.61 730.15L1510.67 728.72L1495.34 727.21L1479.93 725.85L1464.46 724.66L1448.91 723.63L1433.3 722.75L1417.61 722.02L1401.86 721.43L1399.6 701.43L1397.33 681.52L1395.03 661.7L1392.71 642L1390.35 622.42L1387.96 602.98L1385.52 583.69L1401.42 582.31L1417.28 581.03L1424.83 580.48L1436.27 589.55L1451.93 566.64L1454.93 567.07L1456.8 567.26L1457.47 567.41L1470.48 575.05L1470.62 572.58L1472.11 573.06L1473.82 572.87L1474.57 574.07L1475.79 576.3L1496.59 637.88L1502.63 655.75L1508.39 673.25L1512.97 686.58L1513.64 688.46L1519.02 704.52L1522 713.32Z"/><path class="d" data-i="3" d="M1401.86 721.43L1417.61 722.02L1433.3 722.75L1448.91 723.63L1464.46 724.66L1479.93 725.85L1495.34 727.21L1510.67 728.72L1523.61 730.15L1524.54 739.9L1526.18 758.04L1527.69 774.53L1530.1 800.25L1532.28 822.87L1535.8 860.66L1536.65 870.39L1527.05 869.38L1512.7 867.98L1498.31 866.68L1483.86 865.51L1469.35 864.45L1454.77 863.53L1440.13 862.74L1430.12 860.68L1420.06 858.7L1417.49 839.6L1414.94 820.48L1412.41 801.38L1404.49 741.34Z"/><path class="d" data-i="4" d="M1420.06 858.7L1430.12 860.68L1440.13 862.74L1441.77 883.47L1443.45 904.15L1445.19 924.76L1446.99 945.29L1448.86 965.74L1451.77 985.38L1454.75 1004.94L1457.8 1024.4L1460.92 1043.74L1464.11 1062.97L1452.59 1068.77L1441 1074.65L1429.34 1080.64L1417.61 1086.74L1405.79 1092.95L1393.89 1099.29L1383.47 1103.97L1372.97 1108.74L1362.41 1113.61L1347.27 1115.08L1332.02 1116.73L1316.66 1118.54L1312.81 1099.57L1308.99 1080.56L1305.2 1061.51L1301.44 1042.43L1297.71 1023.31L1294.01 1004.15L1290.34 984.96L1287.48 964.92L1284.65 944.84L1281.85 924.74L1279.08 904.61L1276.34 884.48L1273.62 864.34L1290.23 863.13L1306.76 862.06L1323.21 861.13L1339.57 860.35L1355.84 859.72L1372.02 859.23L1388.12 858.9L1404.13 858.73Z"/><path class="d" data-i="5" d="M1218.01 817.85L1233.32 815.64L1248.57 813.53L1263.76 811.51L1278.89 809.58L1293.96 807.76L1308.96 806.03L1326.42 804.87L1343.79 803.86L1361.08 803.01L1378.27 802.3L1395.38 801.76L1412.41 801.38L1414.94 820.48L1417.49 839.6L1420.06 858.7L1404.13 858.73L1388.12 858.9L1372.02 859.23L1355.84 859.72L1339.57 860.35L1323.21 861.13L1306.76 862.06L1290.23 863.13L1273.62 864.34L1257.9 865.6L1242.12 866.97L1226.26 868.46L1223.5 851.58Z"/><path class="d" data-i="6" d="M1281.05 587.64L1283.86 607.46L1286.63 627.39L1289.38 647.44L1292.11 667.59L1294.82 687.83L1297.51 708.16L1300.19 728.56L1306.76 786.62L1308.96 806.03L1293.96 807.76L1278.89 809.58L1263.76 811.51L1248.57 813.53L1233.32 815.64L1218.01 817.85L1210.99 774.61L1207.48 753.07L1203.97 731.59L1201.3 712.68L1198.62 693.82L1195.93 675.02L1193.24 656.3L1190.53 637.64L1187.8 619.06L1185.06 600.57L1201.15 598.26L1217.21 596L1233.22 593.81L1249.21 591.69L1265.15 589.63Z"/><path class="d" data-i="7" d="M1162.67 367L1153.11 394.63L1135.11 446.7L1122.99 481.75L1110.76 517.06L1108.39 534.87L1106.01 552.75L1103.61 570.68L1101.19 588.67L1098.76 606.72L1083.16 607.49L1067.53 608.3L1051.87 609.15L1036.19 610.04L1021.16 611.21L1006.11 612.41L991.03 613.63L975.94 614.89L960.82 616.17L946.29 606.54L931.74 596.96L930.93 613.85L930.1 630.78L929.26 647.76L928.34 665.94L924.92 665.83L907.04 665.39L892.07 665L888.82 664.91L872.46 664.56L860.93 664.26L844.84 642.74L842.95 641.29L836.3 632.03L829.07 622.02L818.13 612.75L806.19 602.8L796.1 594.1L793.07 591.6L782.6 582.43L769.36 570.82L756.98 560L746.02 550.47L734.84 540.69L723.95 531.21L713.12 521.74L697.06 534.05L696.04 535.45L685.74 544.47L674.45 535.26L671.17 532.62L670.07 531.67L667.76 529.92L671.77 527.46L674.05 526.16L676.73 516.86L676.09 516.31L690.83 503.03L691.27 502.67L703.1 492.07L714.62 481.77L736.73 461.96L763.98 437.51L770.36 431.84L771.96 430.19L783.19 417.85L784.49 416.56L785.51 415.28L790.98 408.82L795.96 402.14L798.6 398.48L814.57 375.28L811.52 374.32L812.37 372.46L813.04 370.75L824.53 343.37L830.25 329.79L833.36 321.91L835.04 317.8L854.58 271.81L852.59 270.77L851.23 270.21L850.19 269.69L847.75 268.23L871.76 235.74L896.87 179L934.35 141.56L943.07 132L964.26 161.56L1038.62 211.25L1067.61 237.89L1105.27 315.74L1105.56 316.05L1109.19 321.29L1114.99 329.81L1117.29 333.16L1122.37 338.28L1123.44 339.4L1132.99 346.84L1138.23 350.56L1140.03 351.62L1143.14 353.38L1146.38 355.26L1152.49 359.11L1154.65 360.54L1156.48 362.06Z"/><path class="d" data-i="8" d="M1300.19 728.56L1317.31 727.06L1334.35 725.68L1351.33 724.43L1368.24 723.29L1385.08 722.29L1401.86 721.43L1404.49 741.34L1412.41 801.38L1395.38 801.76L1378.27 802.3L1361.08 803.01L1343.79 803.86L1326.42 804.87L1308.96 806.03L1306.76 786.62Z"/><path class="d" data-i="9" d="M1385.52 583.69L1387.96 602.98L1390.35 622.42L1392.71 642L1395.03 661.7L1397.33 681.52L1399.6 701.43L1401.86 721.43L1385.08 722.29L1368.24 723.29L1351.33 724.43L1334.35 725.68L1317.31 727.06L1300.19 728.56L1297.51 708.16L1294.82 687.83L1292.11 667.59L1289.38 647.44L1286.63 627.39L1283.86 607.46L1281.05 587.64L1298.59 586.72L1316.09 585.9L1333.52 585.18L1350.91 584.57L1368.24 584.07Z"/><path class="d" data-i="10" d="M1536.65 870.39L1537.3 877.81L1539.08 896.01L1540.67 913.49L1542.18 929.05L1543.91 947.52L1545.57 965.92L1547.1 982.61L1548.74 999.95L1550.22 1015.98L1551.91 1033.06L1552.77 1046.94L1553.05 1049.78L1553.73 1052.65L1553.84 1052.64L1531.67 1092.29L1513.16 1104.22L1503.87 1110.22L1496.24 1091.4L1488.67 1072.49L1481.15 1053.51L1472.64 1058.22L1464.11 1062.97L1460.92 1043.74L1457.8 1024.4L1454.75 1004.94L1451.77 985.38L1448.86 965.74L1446.99 945.29L1445.19 924.76L1443.45 904.15L1441.77 883.47L1440.13 862.74L1454.77 863.53L1469.35 864.45L1483.86 865.51L1498.31 866.68L1512.7 867.98L1527.05 869.38Z"/><path class="d" data-i="11" d="M1162.67 367L1167.52 370.92L1171.39 374.01L1172.16 374.55L1179.27 380.25L1178 382.74L1180.91 384.58L1202.07 396.98L1203.02 397.27L1204.08 395.5L1209.38 398.28L1209.97 397.38L1221.35 403.68L1226.66 406.6L1231.43 409.29L1232.33 409.95L1239.49 413.73L1238.97 414.63L1241.34 415.38L1242.09 415.79L1242.84 416L1244.85 417.24L1246.38 418.32L1247.91 419.26L1249.3 420.22L1250.41 420.87L1251.67 421.77L1252.42 422.17L1253.88 423.12L1256.79 424.9L1259.85 426.85L1261.86 428.1L1266.87 431.37L1269.3 432.91L1273.75 435.89L1278 438.69L1279.25 439.59L1282.35 442.14L1284.97 444.4L1285.5 444.79L1290.58 449.55L1296 454.85L1299.92 459.4L1302.64 463.05L1308.07 470.21L1312.58 476.51L1316.03 481.95L1319.23 489.28L1322.37 496.81L1325.5 504.08L1326.06 505.3L1328.24 507.13L1334.09 511.93L1335.91 513.19L1334 515.99L1346.24 524.02L1356.82 531.05L1369.76 539.5L1386.32 550.52L1387.43 551.23L1395.91 557.56L1406.87 566.16L1415.67 573.19L1424.83 580.48L1417.28 581.03L1401.42 582.31L1385.52 583.69L1368.24 584.07L1350.91 584.57L1333.52 585.18L1316.09 585.9L1298.59 586.72L1281.05 587.64L1265.15 589.63L1249.21 591.69L1233.22 593.81L1217.21 596L1201.15 598.26L1185.06 600.57L1167.88 601.67L1150.66 602.84L1133.39 604.07L1116.09 605.36L1098.76 606.72L1101.19 588.67L1103.61 570.68L1106.01 552.75L1108.39 534.87L1110.76 517.06L1122.99 481.75L1135.11 446.7L1153.11 394.63Z"/><path class="out" d="M1602.31 1051.45L1611.59 1058.71L1608.67 1062.92L1626.74 1077.08L1630.84 1079.69L1675.46 1115.2L1678.51 1117.89L1685.06 1124.89L1691.64 1134.02L1696.17 1142.24L1700.24 1152.35L1709.8 1185.9L1710.13 1185.81L1710.39 1186.71L1710.08 1186.87L1710.34 1187.72L1710.66 1187.62L1710.94 1188.73L1710.63 1188.89L1712.24 1194.48L1706.29 1217.98L1703.21 1226.19L1695.51 1238.07L1672.57 1252.98L1661.38 1268.45L1648.21 1277.96L1619.88 1277.67L1610.65 1280.77L1606.82 1287.77L1613.11 1300.04L1642.55 1312.34L1646.87 1316.99L1654.81 1340.49L1656.73 1349.18L1653.41 1363.05L1639.38 1369.04L1626.62 1377.79L1612.2 1392.64L1604.35 1403.34L1605.62 1404.44L1603.29 1406.81L1602.56 1405.87L1595.32 1410.74L1588.33 1411.08L1576.23 1410.27L1571.23 1412.38L1561.63 1420.89L1532.59 1438.39L1518.96 1447.07L1506.67 1456.91L1502.24 1468.28L1506.43 1485.03L1505.03 1490.12L1498.74 1496.18L1471.55 1511.01L1455.64 1535.94L1453.03 1539.06L1438.65 1542.22L1429.06 1539.57L1426.3 1540.71L1425.7 1541.55L1426.7 1541.61L1426.68 1542.21L1423.48 1541.92L1421.72 1541.36L1419.47 1541.36L1418.44 1540.91L1417.82 1541.49L1415.93 1541.83L1415.17 1540.89L1413.97 1540.45L1411.49 1540.84L1410.34 1542.19L1410.75 1543.29L1408.69 1544.05L1403.35 1545.22L1403.16 1544.67L1392.27 1546.5L1391.39 1546.3L1390.28 1547.31L1389.95 1547.27L1390.14 1546.76L1388.77 1546.63L1387.29 1547.08L1380.31 1547.61L1378.09 1547.05L1373.64 1546.86L1373.08 1546.5L1369.65 1546.63L1369.29 1547.06L1367.4 1546.6L1366.02 1547.57L1340.21 1548.41L1333.86 1547.5L1329.27 1548.05L1323.88 1549.39L1323.58 1548.02L1321.73 1548.89L1320.15 1549.08L1316.66 1551.04L1316.27 1551.97L1314.76 1553.01L1312.46 1554.12L1311.63 1555.31L1310.22 1555.95L1303.32 1561.76L1301.1 1566.94L1301.41 1568.05L1299.55 1570.58L1298.82 1570.57L1297.38 1572.51L1296.05 1573.34L1294.81 1573.53L1293.49 1576.16L1293.64 1577.21L1291.59 1579.96L1290.51 1581.37L1287.8 1583.17L1287.53 1584.78L1286.56 1585.19L1285.18 1587.88L1282 1590.45L1279.26 1590.93L1276.5 1593.86L1272.11 1595.26L1270.23 1596.6L1267.96 1595.51L1265.43 1596.1L1264.24 1597.98L1258.24 1599.97L1255.23 1600.4L1252.81 1601.65L1243.1 1607.9L1236.96 1615.14L1233.33 1617.02L1231.43 1618.95L1228.19 1620.8L1222.32 1620.98L1218.49 1622L1214.05 1621.94L1212.38 1620.87L1206.64 1619.32L1200.97 1618.69L1197.45 1617.56L1196.29 1617.12L1192.98 1613.65L1189.93 1612.69L1184.65 1612.03L1182.73 1612.77L1180.39 1612.55L1178.12 1613.06L1174.15 1613.16L1170.53 1612.5L1165.95 1610.59L1164.86 1604.83L1165.04 1603.82L1146.61 1597.99L1144.77 1599.06L1141.47 1600.1L1138.47 1599.74L1138.08 1598.9L1136.69 1598.14L1134.49 1597.91L1132.42 1596.68L1132.31 1593.5L1130.96 1593.2L1128.67 1589.99L1128.22 1588.43L1126.28 1587.25L1125.67 1586.16L1124.6 1586.05L1122.79 1583.99L1117.52 1582.6L1114.96 1578.41L1113.25 1578.54L1110.09 1577.05L1108.28 1576.73L1105.28 1576.42L1101.86 1576.69L1101.36 1576.26L1100.99 1577.42L1099.88 1577.57L1097.68 1577.4L1097.26 1576.24L1096.18 1575.99L1094.5 1576.51L1089.15 1576.66L1080.44 1578.71L1079.3 1579.27L1078.73 1580.51L1077.26 1581.28L1067.94 1583.12L1066.66 1582.82L1065.29 1583.99L1064.87 1585.35L1059.92 1586.45L1059.67 1585.74L1058.52 1585.37L1050.84 1585.29L1040.74 1583.07L1038.86 1583.47L1036.79 1583.3L1035.03 1582.7L1032.86 1581.14L1027.64 1579.54L1024.39 1577.6L1020 1576.41L1018.41 1572.94L1017.67 1573.6L1016.96 1572.98L1016.84 1571.47L1014.17 1569.28L1011.73 1569.46L1009.01 1568.41L1008.42 1568.52L1008.09 1567.75L1007.27 1568.27L1003.76 1566.42L1002.98 1566.61L1003.44 1568.3L1001.09 1567.82L999.2 1567.3L998.68 1566.6L995.47 1565.25L993.79 1564.98L992.11 1563.72L986.89 1562.98L979.75 1563.06L977.17 1563.86L974.84 1563.7L972.9 1564.31L968.88 1564.55L966.51 1565.53L965.31 1565.42L961.42 1566.45L957.04 1568.04L954.88 1569.27L953.37 1569.39L952.82 1570.02L950.37 1569.95L946.72 1571.55L945.47 1572.51L943.2 1573.15L932.92 1574.59L934.1 1542.82L936.72 1543.35L936.75 1542.95L937.83 1507.2L938.64 1432.8L940.61 1432.65L940.25 1424.38L938.74 1424.49L938.8 1423.56L940.19 1423.52L940.38 1414.67L939.15 1414.96L939.66 1412.13L940.73 1383.29L940.74 1355.32L941.47 1337.8L941.4 1314.09L941.83 1295.26L940.79 1252.49L940.25 1245.36L940.62 1217.7L944.15 1140.84L943.05 1098.08L940.74 1061.39L933.9 972.23L930.4 930.12L927.57 903.1L913.6 908.21L889.98 914.12L889.41 909.25L880.28 858.13L875.32 824.7L879.4 772.58L887.83 698.4L892.07 665L860.93 664.26L844.84 642.74L842.95 641.29L829.07 622.02L793.07 591.6L713.12 521.74L697.06 534.05L696.04 535.45L685.74 544.47L667.76 529.92L674.05 526.16L676.73 516.86L676.09 516.31L770.36 431.84L784.49 416.56L790.98 408.82L798.6 398.48L814.57 375.28L811.52 374.32L854.58 271.81L847.75 268.23L871.76 235.74L896.87 179L934.35 141.56L943.07 132L964.26 161.56L1038.62 211.25L1067.61 237.89L1105.27 315.74L1117.29 333.16L1123.44 339.4L1138.23 350.56L1154.65 360.54L1179.27 380.25L1178 382.74L1202.07 396.98L1203.02 397.27L1204.08 395.5L1209.38 398.28L1209.97 397.38L1239.49 413.73L1238.97 414.63L1242.84 416L1244.85 417.24L1275.77 437.2L1282.35 442.14L1296 454.85L1299.92 459.4L1312.58 476.51L1316.03 481.95L1326.06 505.3L1335.91 513.19L1334 515.99L1387.43 551.23L1406.87 566.16L1436.27 589.55L1451.93 566.64L1457.47 567.41L1470.48 575.05L1470.62 572.58L1472.11 573.06L1473.82 572.87L1475.79 576.3L1522 713.32L1551.91 1033.06L1552.77 1046.94L1553.73 1052.65L1557.47 1052.29L1573.56 1063.02L1581.31 1067.54L1582.05 1069.41L1586.47 1069.34L1601.01 1050.02L1602.31 1051.45"/><text class="sl" x="1126.51" y="1088.49" font-size="21">Balvanera</text><text class="sl" x="1417.31" y="1335.25" font-size="21">Barracas</text><text class="sl n" x="1417.31" y="1357.3" font-size="17.85">al Norte</text><text class="sl" x="1446.91" y="648.88" font-size="21">Catedral</text><text class="sl n" x="1446.91" y="670.93" font-size="17.85">al Norte</text><text class="sl" x="1470.12" y="790.79" font-size="21">Catedral</text><text class="sl n" x="1470.12" y="812.84" font-size="17.85">al Sur</text><text class="sl" x="1372.71" y="994.77" font-size="21">Concepción</text><text class="sl" x="1319.16" y="837.15" font-size="21">Monserrat</text><text class="sl" x="1248.1" y="700.99" font-size="21">Piedad</text><text class="sl" x="974.22" y="400.31" font-size="21">Pilar</text><text class="sl" x="1355.88" y="764.27" font-size="21">San Miguel</text><text class="sl" x="1342.27" y="654.57" font-size="21">San Nicolás</text><text class="sl" x="1500.47" y="992.67" font-size="21">San Telmo</text><text class="sl" x="1219.64" y="485.62" font-size="21">Socorro</text></g>
+</g>
+
+<!-- fronteras, ríos limítrofes y bordes de países vecinos (arte fijo tomado de 1999.png, no depende de los datos) -->
+<g id="frontiers"></g>
+</g></g>
+
+<!-- Provincias (mini) -->
+<g id="pv" transform="matrix(0.1448 0 0 0.1448 55.7 599.8)" style="--spf:9.7px"></g>
+
+<!-- título -->
+<g id="title">
+  <text id="t1" x="22" y="78" font-size="57" fill="#616262" textLength="1088" lengthAdjust="spacingAndGlyphs"></text>
+  <g id="yearbox" filter="url(#sh)">
+    <rect x="1123" y="28" width="114" height="62" fill="#fff"/>
+    <rect x="1123" y="28" width="114" height="22" fill="#74acdf"/>
+    <rect x="1123" y="68" width="114" height="22" fill="#74acdf"/>
+  </g>
+  <text id="year" x="1180" y="78" font-size="57" fill="#000" text-anchor="middle" textLength="108" lengthAdjust="spacingAndGlyphs" style="paint-order:stroke;stroke:rgba(255,255,255,.55);stroke-width:2px"></text>
+  <text id="sub" x="1515" y="72" font-size="27" fill="#616262" display="none"></text>
+</g>
+<defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="1" stdDeviation="1.6" flood-color="#000" flood-opacity=".35"/></filter></defs>
+<g id="tiles"></g>
+
+<!-- pie + anillo de participación -->
+<text id="pie1" x="188" y="210" fill="#616262" font-size="17" font-style="italic" text-anchor="middle"></text>
+<text id="pie2" x="178" y="231" fill="#616262" font-size="17" font-style="italic" text-anchor="middle"></text>
+<g id="pie"></g>
+
+<!-- insets -->
+<g id="insets"></g>
+<g id="marks"></g>
+
+<!-- Exterior -->
+<g id="exterior"></g>
+<g id="malv"></g>
+
+<!-- leyenda -->
+<g id="legend"></g>
+</svg>
+</div>
+<div id="card" hidden aria-live="polite"><button id="card-x" title="Cerrar (Esc)">×</button><div id="card-body"></div></div>
+<div id="tip"></div>
+<script>if(location.hash.indexOf("bare")>0){document.body.classList.add("bare");if(location.hash.indexOf("white")>0)document.body.dataset.bg="white";}</script>
+<script>
+const DATA={"slug":"atlas_1866_marzo","locale":"es-AR","country":"Argentina","title":"Provinciales en la Ciudad de Buenos Aires de","year":"1866","labels":{"pie1":"","pie2":"","provinces":"","results":"Parroquias ganadas · tono: exceso de votos"},"exterior":false,"candidates":{"DIS":{"n":"Club disidente","sub":"Lista triunfante en la ciudad","base":"#b03a2e","logo":""},"LIB":{"n":"Club Libertad","sub":"Lista del Club Libertad","base":"#1f5f9e","logo":""}},"sets":{"1":{"label":"1866"}},"modes":[{"id":"gan","tile":"MARZO","subtitle":"La Nación Arg. · 27 mar.","note":"Senadores y diputados provinciales de Buenos Aires, 25 de marzo de 1866, ciudad. La Nación Argentina (27 de marzo) publica por parroquia el exceso de votos de la lista ganadora: Club disidente en siete, Club Libertad en tres (San Nicolás, Concepción y Monserrat). No da los votos de cada lista: el tono es el tamaño del exceso. Sumas impresas 706 (las filas dan 704) y 592. Barracas al Norte y San Miguel no figuran: beige. Las cifras por candidato que el diario publica para la ciudad (12 a 70) son de un recuento parcial y no se usan. Geometría: parroquias de 1864 (reconstrucción aproximada del proyecto).","units":[{"w":"DIS","q":202,"qtxt":"202 votos de diferencia","metrics":[["Exceso del ganador","202"]],"note":"El diario publica solo el exceso de votos de la lista ganadora sobre la otra, no los votos de cada una."},{"fill":"#e6dcc3","note":"La Nación Argentina no publica esta parroquia en el cuadro de excesos. Sin dato."},{"w":"DIS","q":93,"qtxt":"93 votos de diferencia","metrics":[["Exceso del ganador","93"]],"note":"El diario publica solo el exceso de votos de la lista ganadora sobre la otra, no los votos de cada una."},{"w":"DIS","q":5,"qtxt":"5 votos de diferencia","metrics":[["Exceso del ganador","5"]],"note":"El diario publica solo el exceso de votos de la lista ganadora sobre la otra, no los votos de cada una."},{"w":"LIB","q":194,"qtxt":"194 votos de diferencia","metrics":[["Exceso del ganador","194"]],"note":"El diario publica solo el exceso de votos de la lista ganadora sobre la otra, no los votos de cada una."},{"w":"LIB","q":17,"qtxt":"17 votos de diferencia","metrics":[["Exceso del ganador","17"]],"note":"El diario publica solo el exceso de votos de la lista ganadora sobre la otra, no los votos de cada una."},{"w":"DIS","q":140,"qtxt":"140 votos de diferencia","metrics":[["Exceso del ganador","140"]],"note":"El diario publica solo el exceso de votos de la lista ganadora sobre la otra, no los votos de cada una."},{"w":"DIS","q":44,"qtxt":"44 votos de diferencia","metrics":[["Exceso del ganador","44"]],"note":"El diario publica solo el exceso de votos de la lista ganadora sobre la otra, no los votos de cada una."},{"fill":"#e6dcc3","note":"La Nación Argentina no publica esta parroquia en el cuadro de excesos. Sin dato."},{"w":"LIB","q":381,"qtxt":"381 votos de diferencia","metrics":[["Exceso del ganador","381"]],"note":"El diario publica solo el exceso de votos de la lista ganadora sobre la otra, no los votos de cada una."},{"w":"DIS","q":200,"qtxt":"200 votos de diferencia","metrics":[["Exceso del ganador","200"]],"note":"El diario publica solo el exceso de votos de la lista ganadora sobre la otra, no los votos de cada una."},{"w":"DIS","q":20,"qtxt":"20 votos de diferencia","metrics":[["Exceso del ganador","20"]],"note":"El diario publica solo el exceso de votos de la lista ganadora sobre la otra, no los votos de cada una."}],"national":{"cands":[{"code":"DIS","votes":7,"pct":70.0},{"code":"LIB","votes":3,"pct":30.0}],"slices":[{"code":"DIS","v":7},{"code":"LIB","v":3}],"partp":null,"metrics":[["Parroquias disidentes","7"],["Parroquias Libertad","3"],["Exceso neto","114 disidente"]]},"prov":{"Ciudad de Buenos Aires":{"w":"DIS","q":70.0,"qtxt":"7 de 10 parroquias","lines":[["DIS",706,null],["LIB",592,null]],"metrics":[["Parroquias disidentes","7"],["Parroquias Libertad","3"],["Exceso neto","114 disidente"]],"note":"Sumas impresas de los excesos: 706 (las filas suman 704) y 592; exceso neto 114 a favor del club disidente."}},"legend":{"keys":[["#e6dcc3","Sin dato en el cuadro"]]},"pie1":"Parroquias ganadas","pie2":"Excesos impresos: 706 y 592","side":{"title":"Campaña, 25 de marzo","sub":"lo que publica el diario","rows":[["#8f8f8f","Chivilcoy · Salustiano Zavalia","490",null],["#8f8f8f","1a Seccion / Lobos · Lauro Galindez","2.118",null],["#8f8f8f","1a Seccion / Lobos · Sr. Toledo","1.339",null]]},"piefoot":[["#b03a2e","Disidentes, suma de excesos","706"],["#1f5f9e","Libertad, suma de excesos","592"]]}],"insets":[],"shade_k":[null,1,0.92,0.84,0.76,0.68,0.6],"territories":[{"n":"Balvanera","p":"Ciudad de Buenos Aires","k":"parroquia"},{"n":"Barracas al Norte","p":"Ciudad de Buenos Aires","k":"parroquia"},{"n":"Catedral al Norte","p":"Ciudad de Buenos Aires","k":"parroquia"},{"n":"Catedral al Sur","p":"Ciudad de Buenos Aires","k":"parroquia"},{"n":"Concepción","p":"Ciudad de Buenos Aires","k":"parroquia"},{"n":"Monserrat","p":"Ciudad de Buenos Aires","k":"parroquia"},{"n":"Piedad","p":"Ciudad de Buenos Aires","k":"parroquia"},{"n":"Pilar","p":"Ciudad de Buenos Aires","k":"parroquia"},{"n":"San Miguel","p":"Ciudad de Buenos Aires","k":"parroquia"},{"n":"San Nicolás","p":"Ciudad de Buenos Aires","k":"parroquia"},{"n":"San Telmo","p":"Ciudad de Buenos Aires","k":"parroquia"},{"n":"Socorro","p":"Ciudad de Buenos Aires","k":"parroquia"}],"bins":[20,50,100,150,200,300],"bin_labels":["-20","20","50","100","150","200","+300"]};
+const START_MODE="gan";
+</script>
+<script>
+(()=>{
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const $=(s,r=document)=>r.querySelector(s);
+const svg=$("#atlas");
+const el=(n,a={},p=null,txt=null)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;if(p)p.appendChild(e);return e;};
+const LOC=DATA.locale||"es-AR";
+const fmtN=new Intl.NumberFormat(LOC);
+const f2=v=>new Intl.NumberFormat(LOC,{minimumFractionDigits:2,maximumFractionDigits:2}).format(v);
+const LAB=Object.assign({results:"Resultados",won:"GANÓ",pie1:"Proporción de votos por candidato",pie2:"Anillo exterior: Participación",provinces:"Provincias"},DATA.labels||{});
+
+/* ---------- paleta: 7 tonos por candidato, misma fórmula que el mapa de 1999 ----------
+   tono 0 = base mezclada 15 % con blanco; tono 1 = base; tonos 2..6 = base x .85/.70/.55/.40/.25 */
+const CAND=DATA.candidates;
+const hex2=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const rgb=(r,g,b)=>"#"+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("");
+const mulc=(h,k)=>{const c=hex2(h);return rgb(c[0]*k,c[1]*k,c[2]*k)};
+const mixw=(h,t)=>{const c=hex2(h);return rgb(c[0]+(255-c[0])*t,c[1]+(255-c[1])*t,c[2]+(255-c[2])*t)};
+const SHADE_K=DATA.shade_k||[null,1,.85,.70,.55,.40,.25];   // un atlas puede pasar un degradado menos oscuro (shade_k en el dataset)
+const shade=(code,i)=>{const b=CAND[code].base;return i===0?mixw(b,.15):mulc(b,SHADE_K[i])};
+const BINS=DATA.bins||[40,50,60,70,80,90];                       // umbrales entre tonos
+const BIN_LABEL=DATA.bin_labels||["30%","40%","50%","60%","70%","80%","+90%"];
+const binOf=p=>{let i=0;while(i<BINS.length&&p>=BINS[i])i++;return i;};
+const colorRec=r=>r.fill?r.fill:shade(r.w,binOf(r.q));
+
+/* ---------- datos por modo ---------- */
+const MODES={};DATA.modes.forEach(m=>MODES[m.id]=m);
+const SETS=DATA.sets||{};
+const T=DATA.territories;
+const recOf=(mode,i)=>MODES[mode].units[i];
+const provRec=(mode,name)=>MODES[mode].prov[name]||{fill:"#888"};
+
+/* ---------- elementos del mapa ---------- */
+const mapEls=[...svg.querySelectorAll("#B [data-i]")];
+const cabaEls=[...svg.querySelectorAll("#B .cabab")];
+const cbbEls=[];   // Capital ampliada junto al mini de provincias
+const antEls=[...svg.querySelectorAll("#B .ant:not([data-i])")];
+const pvEls=[...svg.querySelectorAll("#pv .pf")];
+// Malvinas también aparece en el mini de provincias
+{const m=$("#path6122-7");if(m){const c=m.cloneNode(false);c.removeAttribute("id");c.setAttribute("style","--v-mal:inline");c.setAttribute("class","mal pf");c.setAttribute("data-prov","Tierra del Fuego");$("#pv > g").appendChild(c);pvEls.push(c);}}
+
+let MODE=START_MODE;{const hm=/m-([\w-]+)/.exec(location.hash);if(hm&&MODES[hm[1]])MODE=hm[1];}
+
+function recolor(){
+  const SOL=new Set(DATA.solid||[]);   // provincias sin datos departamentales: se pintan enteras con el color de su resultado provincial, sin mostrar los límites departamentales
+  const SOLX=new Set(DATA.solidExcept||[]);   // unidades de esas provincias que sí tienen dato propio: se pintan con el suyo
+  for(const e of mapEls){const i=+e.dataset.i,pv=DATA.territories[i].p,sol=SOL.has(pv)&&!SOLX.has(i),c=colorRec(sol?provRec(MODE,pv):recOf(MODE,i));e.setAttribute("fill",c);e.style.stroke=sol?c:"";}
+  const tc=colorRec(provRec(MODE,"Tierra del Fuego"));
+  for(const e of antEls)e.setAttribute("fill",tc);
+  const cc=colorRec(provRec(MODE,"Capital Federal"));for(const e of cabaEls)e.setAttribute("fill",cc);
+  for(const e of cbbEls){e.setAttribute("fill",cc);e.setAttribute("stroke",cc);}
+  for(const e of pvEls)e.setAttribute("fill",colorRec(provRec(MODE,e.dataset.prov)));
+}
+
+/* ---------- pie, anillo y leyenda ---------- */
+const national=()=>MODES[MODE].national;
+function arc(cx,cy,r,a0,a1){ // ángulos en grados desde las 12 en sentido horario
+  const rad=a=>a*Math.PI/180,p=a=>[cx+r*Math.sin(rad(a)),cy-r*Math.cos(rad(a))];
+  const [x0,y0]=p(a0),[x1,y1]=p(a1),big=(a1-a0)>180?1:0;
+  return `M${cx} ${cy}L${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${big} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z`;
+}
+function ringArc(cx,cy,r,a0,a1){
+  const rad=a=>a*Math.PI/180,p=a=>[cx+r*Math.sin(rad(a)),cy-r*Math.cos(rad(a))];
+  const [x0,y0]=p(a0),[x1,y1]=p(a1),big=(a1-a0)>180?1:0;
+  return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${big} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+}
+function drawPie(N){
+  const g=$("#pie");g.replaceChildren();
+  const PF=MODES[MODE].piefoot;if(PF)PF.forEach(([c,lab,v],i)=>{const y=(MODES[MODE].piefoot_y||512)+i*22;if(c)el("rect",{x:52,y:y-12,width:13,height:13,fill:c},g);el("text",{x:72,y,"font-size":16,fill:"#616161"},g,lab);el("text",{x:322,y,"font-size":16,fill:"#616161","text-anchor":"end","font-weight":700},g,v);});
+  const cx=184,cy=374;
+  el("circle",{cx,cy,r:111,fill:"#fff","fill-opacity":.93},g);
+  const slices=(N.slices||N.cands.map(c=>({code:c.code,v:c.votes}))).map(s=>({fill:s.fill||CAND[s.code].base,v:s.v}));
+  const tot=slices.reduce((s,x)=>s+x.v,0);let a=0;
+  slices.forEach(s=>{const da=360*s.v/tot;if(da<=0)return;el("path",{d:arc(cx,cy,107,a,a+da),fill:s.fill},g);a+=da;});
+  if(N.partp!=null){
+    const pa=360*N.partp/100;
+    el("path",{d:ringArc(cx,cy,116,0,359.99),fill:"none",stroke:"#dedede","stroke-width":10},g);
+    el("path",{d:ringArc(cx,cy,116,0,Math.min(pa,359.99)),fill:"none",stroke:"#484848","stroke-width":10},g);
+  }
+}
+function drawSide(g){
+  const SS=MODES[MODE].side;if(!SS)return;
+  let y=(Array.isArray(SS)?SS[0]:SS).y||590;
+  for(const S of (Array.isArray(SS)?SS:[SS])){
+  el("text",{x:290,y,"font-size":22,fill:"#616261","text-anchor":"middle"},g,S.title);y+=(S.sub?22:30);
+  if(S.sub){el("text",{x:290,y,"font-size":15,fill:"#8a8d90","text-anchor":"middle","font-style":"italic"},g,S.sub);y+=26;}
+  const rh=S.rh||(S.rows.length>14?21:25);
+  const bx=S.bx||300,bw=S.bw||((S.vx||520)-60-bx);
+  S.rows.forEach(([c,lab,v,fr])=>{
+    const fs=rh<23?14:15;
+    el("rect",{x:60,y:y-11,width:12,height:12,fill:c},g);
+    el("text",{x:80,y,"font-size":fs,fill:"#616161"},g,lab);
+    if(fr!=null){el("rect",{x:bx,y:y-9,width:bw,height:8,fill:"#ececec"},g);el("rect",{x:bx,y:y-9,width:Math.max(1,bw*Math.min(1,fr)),height:8,fill:c},g);}
+    el("text",{x:S.vx||520,y,"font-size":fs,fill:"#616161","text-anchor":"end"},g,v);
+    y+=rh;});
+  y+=18;}
+}
+function drawHemi(g){
+  const H=MODES[MODE].hemi;if(!H)return;
+  el("text",{x:290,y:H.ty||590,"font-size":24,fill:"#616261","text-anchor":"middle"},g,H.title);
+  H.pts.forEach(([x,y,c,t])=>{const k=el("circle",{cx:x,cy:y,r:H.r||11,fill:c,stroke:"#fff","stroke-width":1.5},g);el("title",{},k,t);});
+  const n=H.keys.length,half=Math.ceil(n/2);
+  H.keys.forEach(([c,lab,v],i)=>{const col=n>4?(i<half?0:1):0,row=n>4?(i<half?i:i-half):i,x=60+col*250,y=(H.ky||880)+row*25;
+    el("circle",{cx:x+7,cy:y-5,r:7,fill:c},g);el("text",{x:x+20,y,"font-size":16,fill:"#616161"},g,lab+" "+v);});
+}
+function drawLegend(N){
+  const g=$("#legend");g.replaceChildren();
+  // candidatos que ganan algo en este modo: solo ellos muestran su rampa de tonos
+  const wins={},used={};
+  for(const u of MODES[MODE].units){if(!u.w)continue;wins[u.w]=1;(used[u.w]=used[u.w]||{})[binOf(u.q)]=1;}
+  const LG0=MODES[MODE].legend;const LG=(LG0&&LG0.stops)?LG0:null;   // leyenda propia para mapas de color explícito (coropletas)
+  const KEYS=LG0&&LG0.keys?LG0:null;
+  const USED=c=>[...document.querySelectorAll('#B .d')].some(e=>(e.getAttribute("fill")||"").toLowerCase()===c.toLowerCase());
+  drawSide(g);drawHemi(g);
+  
+  el("text",{x:93,y:1266,"font-size":20,fill:"#616161"},g,(LG0&&LG0.title)||LAB.results);
+  let y=1292;
+  if(LG&&LG.stops){
+    const n=LG.stops.length,w=337/n-2.5;
+    LG.stops.forEach(([col,lab],i)=>{const x=93+i*(337/n);
+      el("rect",{x,y,width:w,height:9,fill:col},g);
+      el("text",{x:x+w/2,y:y-6,"font-size":14,"font-style":"italic",fill:"#616161","text-anchor":"middle"},g,lab);});
+    y+=15;
+  }
+  const rows=(LG0&&LG0.bars===false)?[]:N.cands;
+  rows.forEach((c,idx)=>{
+    const C=CAND[c.code],hasRamp=!LG&&!!wins[c.code]&&!(LG0&&LG0.noramp);
+    if(hasRamp){
+      for(let i=0;i<7;i++){
+        const x=93+i*46.2,w=43.5;
+        el("rect",{x,y,width:w,height:9,fill:shade(c.code,i),opacity:(used[c.code]&&used[c.code][i])?1:.38},g);
+        if(idx===0)el("text",{x:x+w/2,y:y-6,"font-size":14,"font-style":"italic",fill:"#616161","text-anchor":"middle"},g,BIN_LABEL[i]);
+      }
+      y+=15;
+    }
+    const h=50,win=idx===0&&!LG,bar=C.bar||C.base;
+    el("rect",{x:80,y,width:5,height:h-1,fill:mixw(bar,.42)},g);
+    el("rect",{x:93,y,width:win?431:337,height:h,fill:bar},g);
+    if(win)el("rect",{x:429,y,width:95,height:h,fill:mulc(bar,.85)},g);
+    const lg=C.logo!=null?C.logo:c.code;                                    // sigla grande a la izquierda (en 1999: logo del frente)
+    el("text",{x:104,y:y+36,"font-size":lg.length>2?34:40,fill:"#fff","letter-spacing":-1},g,lg);
+    el("rect",{x:104,y:y+41,width:lg.length>2?(lg.length*20):(lg.length*23),height:3,fill:"#fff",opacity:.8},g);
+    el("text",{x:424,y:y+21,"font-size":21,fill:"#fff","text-anchor":"end"},g,C.n);
+    if(C.sub)el("text",{x:424,y:y+39,"font-size":15,fill:"#fff","text-anchor":"end",opacity:.95},g,C.sub);
+    if(win){
+      el("text",{x:477,y:y+29,"font-size":26,fill:"#fff","text-anchor":"middle"},g,f2(c.pct)+"%");
+      el("text",{x:497,y:y+44,"font-size":10,fill:"#fff","font-style":"italic","text-anchor":"middle",opacity:.85},g,LAB.won);
+    }else{
+      el("text",{x:476,y:y+33,"font-size":23,fill:C.txt||bar,"text-anchor":"middle"},g,f2(c.pct)+"%");
+    }
+    y+=h+(idx+1<rows.length&&!LG&&wins[rows[idx+1].code]?5:7);
+  });
+  if(KEYS){
+    y+=(rows.length?22:14);
+    KEYS.keys.filter(([k])=>USED(k)).forEach(([col,lab])=>{el("rect",{x:93,y:y-12,width:16,height:14,fill:col,stroke:"#616161","stroke-width":.8},g);el("text",{x:118,y:y,"font-size":15,fill:"#616161"},g,lab);y+=22;});
+  }
+}
+
+/* ---------- insets (ventanas de zoom sobre el mismo mapa base; ver references/insets.md) ---------- */
+const INSETS=DATA.insets||[];
+function clipHoles(){
+  const R=[560,100,1920,1649];let d="M560 100h1360v1549h-1360z";
+  for(const I of INSETS){if(I.noclip)continue;const [x,y,w,h]=I.f;const x0=Math.max(x,R[0]),y0=Math.max(y,R[1]),x1=Math.min(x+w,R[2]),y1=Math.min(y+h,R[3]);
+    if(x1>x0&&y1>y0)d+=` M${x0} ${y0}h${x1-x0}v${y1-y0}h${x0-x1}z`;}
+  $("#clippath").setAttribute("d",d);
+}
+function drawInsets(){
+  clipHoles();
+  const g=$("#insets");g.replaceChildren();
+  for(const I of INSETS){
+    const [x,y,w,h]=I.f,[vx,vy,vw,vh]=I.win;
+    const sc=I.fit==="meet"?Math.min(w/vw,h/vh):I.fit==="none"?Math.sqrt((w/vw)*(h/vh)):Math.max(w/vw,h/vh);
+    const s=el("svg",{x,y,width:w,height:h,viewBox:I.win.join(" "),preserveAspectRatio:I.fit==="none"?"none":"xMidYMid "+(I.fit||"slice"),overflow:"hidden"},g);
+    let st=I.show.map(c=>`--v-${c}:inline`).join(";");
+    if(I.sd)st+=`;--sd:${(I.sd/sc).toFixed(4)}px`;   // ancho de línea en px de pantalla / escala del zoom
+    if(I.sp)st+=`;--sp:${(I.sp/sc).toFixed(4)}px`;
+    if(I.sf)st+=`;--sf:${(I.sf/sc).toFixed(4)}px`;
+    if(I.so)st+=`;--so:${(I.so/sc).toFixed(4)}px`;
+    st+=`;--zc:${sc.toFixed(4)}`;
+    el("use",{href:"#B",style:st},s);
+    if(!I.noframe)el("rect",{class:"frame",x:x+1.5,y:y+1.5,width:w-3,height:h-3},g);
+    el("text",{class:"lbl",x:I.lx||(x+w/2),y:y-9},g,I.label);
+  }
+  el("text",{class:"lbl",x:182,y:563},g,LAB.provinces);
+}
+
+/* ---------- Capital Federal ampliada junto al mini de provincias (globo con cuña, como en Wikipedia) ---------- */
+function drawCabaBubble(){
+  const src=[...svg.querySelectorAll("#B .dc")],cp=$('#pv .pf[data-prov="Capital Federal"]'),pvg=$("#pv"),Bg=$("#B");
+  if(!src.length||!cp||!pvg||!Bg)return;
+  const g=$("#insets"),R=26;
+  // posición de Capital en el mini (coordenadas del lienzo)
+  const pm=pvg.transform.baseVal.consolidate().matrix,bb=cp.getBBox();
+  const P={x:pm.a*(bb.x+bb.width/2)+pm.e,y:pm.d*(bb.y+bb.height/2)+pm.f};
+  const C={x:P.x+56,y:P.y-34};
+  // caja de Capital en el marco de #B (con la transformación relativa de cada trazo)
+  src.forEach(e=>e.style.display="inline");   // en el mapa principal .dc puede estar oculto: getBBox necesita que se dibuje
+  const Bi=Bg.getCTM().inverse(),rels=src.map(e=>Bi.multiply(e.getCTM()));
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  src.forEach((e,i)=>{const b=e.getBBox(),m=rels[i];for(const [px,py] of [[b.x,b.y],[b.x+b.width,b.y],[b.x,b.y+b.height],[b.x+b.width,b.y+b.height]]){const X=m.a*px+m.c*py+m.e,Y=m.b*px+m.d*py+m.f;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y);}});
+  src.forEach(e=>e.style.removeProperty("display"));
+  const side=Math.max(x1-x0,y1-y0)*1.4,vx=(x0+x1)/2-side/2,vy=(y0+y1)/2-side/2;
+  // cuña desde Capital hasta las tangentes del globo
+  const dx=P.x-C.x,dy=P.y-C.y,d=Math.hypot(dx,dy),th=Math.atan2(dy,dx),al=Math.acos(R/d);
+  const T=[th+al,th-al].map(a=>[C.x+R*Math.cos(a),C.y+R*Math.sin(a)]);
+  const w=el("g",{id:"cababub"},g);
+  el("path",{d:`M${P.x} ${P.y}L${T[0][0].toFixed(2)} ${T[0][1].toFixed(2)}L${T[1][0].toFixed(2)} ${T[1][1].toFixed(2)}Z`,fill:"#fff",stroke:"#222","stroke-width":1.2,"stroke-linejoin":"round"},w);
+  const cid="cababubclip";
+  const df=el("defs",{},w),cpth=el("clipPath",{id:cid},df);el("circle",{cx:C.x,cy:C.y,r:R-1},cpth);
+  el("circle",{cx:C.x,cy:C.y,r:R,fill:"#fff"},w);
+  const inner=el("g",{"clip-path":`url(#${cid})`},w);
+  const s=el("svg",{x:C.x-R,y:C.y-R,width:2*R,height:2*R,viewBox:`${vx} ${vy} ${side} ${side}`,overflow:"hidden"},inner);
+  src.forEach((e,i)=>{const c=e.cloneNode(false),m=rels[i];c.removeAttribute("id");c.removeAttribute("data-i");c.setAttribute("class","cbb");c.removeAttribute("style");c.setAttribute("transform",`matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`);s.appendChild(c);cbbEls.push(c);});
+  el("circle",{cx:C.x,cy:C.y,r:R,fill:"none",stroke:"#222","stroke-width":1.6},w);
+}
+
+/* ---------- Exterior + Malvinas ---------- */
+function drawExterior(){
+  const g=$("#exterior");g.replaceChildren();
+  if(DATA.exterior===false){$("#malv").replaceChildren();return;}
+  const ex=DATA.exterior||{};
+  const cx=1054,cy=1263,r=41;
+  el("circle",{cx,cy,r:r+2,fill:"#000"},g);
+  el("circle",{cx,cy,r:r-1.5,fill:ex.color||"#7d7f82"},g);
+  const w={fill:"none",stroke:"#fff","stroke-width":3.4};
+  for(const rx of [0.38,0.75])el("ellipse",{cx,cy,rx:r*rx,ry:r-2,...w,transform:`rotate(24 ${cx} ${cy})`},g);
+  el("line",{x1:cx-9,y1:cy-r+4,x2:cx+9,y2:cy+r-4,...w},g);
+  for(const dy of [-17,0,17])el("path",{d:`M${cx-r+5} ${cy+dy}Q${cx} ${cy+dy+8} ${cx+r-5} ${cy+dy}`,...w,transform:`rotate(24 ${cx} ${cy})`},g);
+  el("text",{x:1058,y:1349,"font-size":38,fill:"#616261","text-anchor":"middle"},g,ex.label||"Exterior");
+  if(ex.caption)el("text",{x:1058,y:1371,"font-size":14,fill:"#616261","text-anchor":"middle","font-style":"italic"},g,ex.caption);
+  const m=$("#malv");m.replaceChildren();
+  // Malvinas usa su propio desplazamiento, como en la composición original
+  el("use",{href:"#B",transform:"matrix(0.5425 0 0 0.5425 520.4 230)",style:"--v-mal:inline;--sm:1.4px"},m);
+}
+
+/* ---------- pestañas: los modos del mismo "set" + un botón por cada otro set ---------- */
+function tilesNow(){
+  const cur=MODES[MODE].set||"1";const out=[];
+  DATA.modes.filter(m=>(m.set||"1")===cur).forEach(m=>out.push([m.id,m.tile||m.id]));
+  Object.keys(SETS).filter(k=>k!==cur).forEach(k=>{const first=DATA.modes.find(m=>(m.set||"1")===k);if(first)out.push([first.id,SETS[k].label||k]);});
+  return DATA.tiles===false?[]:out.slice(0,4);
+}
+function drawTiles(){
+  const g=$("#tiles");g.replaceChildren();
+  const list=tilesNow(),xs=[1262,1316,1370,1424];
+  list.forEach(([m,t],i)=>{
+    const gg=el("g",{class:"tile"+(m===MODE?" on":""),"data-mode":m},g);
+    const sw=(t.length>6)?68:48,xx=xs[i];
+    el("rect",{x:xx,y:28,width:sw,height:62},gg);
+    const tt=el("text",{x:xx+sw/2,y:64},gg,t);
+    if(t.length>5)tt.setAttribute("font-size",15);
+    gg.addEventListener("click",()=>setMode(m));
+  });
+}
+
+/* ---------- título ---------- */
+function drawTitle(){
+  const title=DATA.title||"",year=String(MODES[MODE].year||DATA.year||"");
+  const tl=Math.min(1088,Math.round(1088*title.length/41));     // misma densidad que el título original (41 caracteres = 1088 px)
+  const t1=$("#t1");t1.textContent=title;t1.setAttribute("textLength",tl);
+  const bx=22+tl+13;
+  $("#yearbox").querySelectorAll("rect").forEach(r=>r.setAttribute("x",bx));
+  const yt=$("#year");yt.textContent=year;yt.setAttribute("x",bx+57);
+  const set=SETS[MODES[MODE].set||"1"]||{},sub=$("#sub");
+  if(MODES[MODE].subtitle||set.subtitle){sub.textContent=MODES[MODE].subtitle||set.subtitle;sub.setAttribute("display","inline");}else sub.setAttribute("display","none");
+  $("#barnote").textContent=MODES[MODE].note||"";
+  document.title=title+" "+year+(set.subtitle?" — "+set.subtitle:"");
+}
+function setMode(m){MODE=m;const _s=document.getElementById("c-modo");if(_s)_s.value=m;recolor();const N=national();drawPie(N);drawLegend(N);drawTiles();drawTitle();renderCard();highlight();}
+
+/* ---------- tooltip ---------- */
+const tip=$("#tip");
+svg.addEventListener("mousemove",ev=>{
+  if(DRAG&&DRAG.moved){tip.style.display="none";return;}
+  const t=ev.target.closest&&ev.target.closest("#B [data-i]");
+  if(!t||!t.closest("#mainwrap")){tip.style.display="none";return;}
+  tip.innerHTML=cardHTML(viewFor({type:"unit",i:+t.dataset.i}),true)+`<div class="c-hint">clic: fijar los resultados</div>`;tip.style.display="block";
+  const tw=tip.offsetWidth,th=tip.offsetHeight;
+  let x=Math.min(ev.clientX+16,innerWidth-tw-8);const y=Math.max(4,Math.min(ev.clientY+16,innerHeight-th-8));
+  if(!card.hidden){   // no tapar la tarjeta fijada: si se superponen, la mini ventana pasa al otro lado del cursor
+    const c=card.getBoundingClientRect();
+    if(x<c.right&&x+tw>c.left&&y<c.bottom&&y+th>c.top)x=Math.max(4,ev.clientX-tw-16);
+  }
+  tip.style.left=Math.max(4,x)+"px";tip.style.top=y+"px";
+});
+svg.addEventListener("mouseleave",()=>tip.style.display="none");
+
+/* ---------- barra: fondo y descargas ---------- */
+const BGS=["black","white","check"],BGN={black:"negro",white:"blanco",check:"transparente"};
+$("#b-bg").addEventListener("click",()=>{const b=document.body;const n=BGS[(BGS.indexOf(b.dataset.bg)+1)%3];b.dataset.bg=n;$("#b-bg").textContent="Fondo: "+BGN[n];});
+function serialize(){
+  const c=svg.cloneNode(true);c.setAttribute("xmlns",NS);c.setAttribute("xmlns:xlink","http://www.w3.org/1999/xlink");
+  c.querySelectorAll(".tile").forEach(t=>t.remove());c.querySelectorAll(".sel,.dim").forEach(e=>e.classList.remove("sel","dim"));
+  return '<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(c);
+}
+function save(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);}
+const stem=()=>(DATA.slug||"atlas")+"_"+MODE;
+$("#b-svg").addEventListener("click",()=>save(new Blob([serialize()],{type:"image/svg+xml"}),stem()+".svg"));
+$("#b-png").addEventListener("click",()=>{
+  const img=new Image();
+  img.onload=()=>{const c=document.createElement("canvas");c.width=1920;c.height=1649;c.getContext("2d").drawImage(img,0,0,1920,1649);c.toBlob(b=>save(b,stem()+".png"));};
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(serialize());
+});
+
+
+/* ---------- zoom, arrastre, selección, panel de detalle, búsqueda y CSV ---------- */
+const zoomg=$("#zoomg"),REG={x:570,y:100,w:840,h:1540};
+const Z={k:1,tx:0,ty:0};
+let DRAG=null,SEL=null;
+const mw=$("#mainwrap"),fr=$("#frontiers");
+function applyZoom(){
+  zoomg.setAttribute("transform",`translate(${Z.tx.toFixed(2)} ${Z.ty.toFixed(2)}) scale(${Z.k.toFixed(4)})`);
+  // las líneas conservan su grosor en pantalla (si no, crecerían con el zoom)
+  mw.style.setProperty("--sd",(1.5/Z.k).toFixed(4)+"px");mw.style.setProperty("--sp",(3/Z.k).toFixed(4)+"px");mw.style.setProperty("--so",(3.2/Z.k).toFixed(4)+"px");
+  fr.style.opacity=Z.k>6?0:1;   // el arte fijo de fronteras es un raster: se oculta al acercar
+}
+function toPoster(ev){const m=svg.getScreenCTM().inverse();const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m);return [p.x,p.y];}
+const inReg=(x,y)=>x>=REG.x&&x<=REG.x+REG.w&&y>=REG.y&&y<=REG.y+REG.h;
+function zoomAt(px,py,k2){k2=Math.max(1,Math.min(40,k2));Z.tx=px-(px-Z.tx)*k2/Z.k;Z.ty=py-(py-Z.ty)*k2/Z.k;Z.k=k2;if(Z.k===1){Z.tx=0;Z.ty=0;}applyZoom();}
+function resetZoom(){Z.k=1;Z.tx=0;Z.ty=0;applyZoom();}
+svg.addEventListener("wheel",ev=>{const [x,y]=toPoster(ev);if(!inReg(x,y))return;ev.preventDefault();zoomAt(x,y,Z.k*Math.exp(-ev.deltaY*0.0016));},{passive:false});
+svg.addEventListener("pointerdown",ev=>{const [x,y]=toPoster(ev);if(ev.button!==0||!inReg(x,y))return;DRAG={x,y,tx:Z.tx,ty:Z.ty,moved:false,t:ev.target.closest&&ev.target.closest("#B [data-i]"),cx:ev.clientX,cy:ev.clientY};});
+window.addEventListener("pointermove",ev=>{if(!DRAG)return;if(!DRAG.moved&&Math.hypot(ev.clientX-DRAG.cx,ev.clientY-DRAG.cy)<5)return;DRAG.moved=true;svg.classList.add("pan");
+  const [x,y]=toPoster(ev);Z.tx=DRAG.tx+(x-DRAG.x);Z.ty=DRAG.ty+(y-DRAG.y);applyZoom();});
+window.addEventListener("pointerup",ev=>{if(!DRAG)return;const d=DRAG;DRAG=null;svg.classList.remove("pan");
+  if(!d.moved){if(d.t&&d.t.closest("#mainwrap"))selectUnit(+d.t.dataset.i,false,{x:ev.clientX,y:ev.clientY});else if(!d.t)clearSel();}});
+$("#z-in").addEventListener("click",()=>zoomAt(REG.x+REG.w/2,REG.y+REG.h/2,Z.k*1.6));
+$("#z-out").addEventListener("click",()=>zoomAt(REG.x+REG.w/2,REG.y+REG.h/2,Z.k/1.6));
+$("#z-reset").addEventListener("click",()=>{clearSel();resetZoom();});
+
+// caja de un conjunto de trazos del mapa principal, en coordenadas del poster sin zoom
+function bboxOf(els){
+  const m=svg.getScreenCTM().inverse();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const e of els){const r=e.getBoundingClientRect();if(!r.width&&!r.height)continue;
+    for(const [cx,cy] of [[r.left,r.top],[r.right,r.bottom]]){const p=new DOMPoint(cx,cy).matrixTransform(m);const ux=(p.x-Z.tx)/Z.k,uy=(p.y-Z.ty)/Z.k;x0=Math.min(x0,ux);x1=Math.max(x1,ux);y0=Math.min(y0,uy);y1=Math.max(y1,uy);}}
+  return x1<x0?null:[x0,y0,x1,y1];
+}
+function zoomToBox(b,fill){
+  if(!b)return;const w=Math.max(b[2]-b[0],2),h=Math.max(b[3]-b[1],2);
+  const k=Math.min(40,Math.max(1,Math.min(REG.w/w,REG.h/h)*fill));
+  Z.k=k;Z.tx=REG.x+REG.w/2-k*(b[0]+b[2])/2;Z.ty=REG.y+REG.h/2-k*(b[1]+b[3])/2;applyZoom();
+}
+const mainEls=i=>mapEls.filter(e=>+e.dataset.i===i&&e.closest("#mainwrap"));
+
+function highlight(){
+  for(const e of mapEls){
+    const i=+e.dataset.i;let sel=false,dim=false;
+    if(SEL&&SEL.type==="unit"){sel=i===SEL.i;}
+    else if(SEL&&SEL.type==="prov"){dim=T[i].p!==SEL.name;}
+    e.classList.toggle("sel",sel);e.classList.toggle("dim",dim);
+  }
+  if(SEL&&SEL.type==="unit")for(const e of mapEls)if(e.classList.contains("sel")&&e.parentNode)e.parentNode.appendChild(e);   // al frente
+}
+function selectUnit(i,zoom,pos){SEL={type:"unit",i};$("#c-prov").value=T[i].p;if(zoom)zoomToBox(bboxOf(mainEls(i)),0.28);highlight();renderCard(pos);}
+function selectProv(name,zoom,pos){if(!name){clearSel();return;}SEL={type:"prov",name};if(zoom)zoomToBox(bboxOf(mapEls.filter(e=>T[+e.dataset.i].p===name&&e.closest("#mainwrap"))),0.9);highlight();renderCard(pos);}
+function clearSel(){SEL=null;$("#c-prov").value="";highlight();renderCard();}
+
+/* tarjeta de resultados (clic = fija, hover = mini ventana con lo mismo) */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function viewFor(S){
+  const M=MODES[MODE];
+  if(S.type==="unit"){const d=T[S.i];return {title:d.n,sub:d.p+(d.k!=="departamento"?" · "+d.k:""),rec:M.units[S.i]};}
+  return {title:S.name,sub:"Provincia",rec:M.prov[S.name]||{}};
+}
+function cardHTML(R,compact){
+  const r=R.rec,M=MODES[MODE];
+  let h=`<div class="c-title">${esc(R.title)}</div><div class="c-sub">${esc(R.sub)}</div>`;
+  if(r.w&&CAND[r.w])h+=`<div class="c-win"><i style="background:${CAND[r.w].base}"></i><span>Gana <b>${esc(CAND[r.w].n)}</b>${r.qtxt?" · "+esc(r.qtxt):r.q!=null?" · "+f2(r.q)+" %":""}</span></div>`;
+  if((r.metrics||[]).length)h+=`<div class="c-met">${r.metrics.map(([a,b])=>`<div>${esc(a)}<b>${esc(b)}</b></div>`).join("")}</div>`;
+  h+=(r.lines||[]).map(([c,v,p])=>{const C=CAND[c]||{n:c,base:"#888"};
+    return `<div class="c-row"><span class="nm"><i style="background:${C.base}"></i>${esc(C.n)}</span><span class="pc">${p!=null?f2(p)+" %":""}</span><span class="vt">${v!=null?fmtN.format(v):""}</span><div class="bar"><i style="width:${p!=null?Math.max(0.6,p):0}%;background:${C.base}"></i></div></div>`;}).join("");
+  if(!compact){
+    h+=(r.sections||[]).map(s=>`<div class="c-sec"><div class="c-cap">${esc(s.title)}</div>${s.rows.map(([a,b])=>`<div class="r"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join("")}</div>`).join("");
+    const note=[r.note,M.note].filter(Boolean).join(" · ");if(note)h+=`<div class="c-note">${esc(note)}</div>`;
+  }else if(r.note)h+=`<div class="c-note">${esc(r.note)}</div>`;
+  return h;
+}
+const card=$("#card");
+function renderCard(pos){
+  if(!SEL){card.hidden=true;return;}
+  $("#card-body").innerHTML=cardHTML(viewFor(SEL),false);
+  const was=card.hidden;card.hidden=false;
+  if(pos||was||!card.style.left){
+    const w=card.offsetWidth,h=card.offsetHeight;
+    const x=pos?Math.min(pos.x+18,innerWidth-w-12):innerWidth-w-16,y=pos?Math.min(pos.y+18,innerHeight-h-12):70;
+    card.style.left=Math.max(8,x)+"px";card.style.top=Math.max(50,y)+"px";
+  }
+}
+$("#card-x").addEventListener("click",()=>clearSel());
+window.addEventListener("keydown",e=>{if(e.key==="Escape")clearSel();});
+
+{
+  const sel=$("#c-prov");sel.innerHTML='<option value="">Toda la ciudad</option>'+[...new Set(T.map(t=>t.p))].sort((a,b)=>a.localeCompare(b,"es")).map(p=>`<option>${esc(p)}</option>`).join("");
+  sel.addEventListener("change",()=>{if(!sel.value){clearSel();resetZoom();}else selectProv(sel.value,true);});
+  const dl=$("#c-list");dl.innerHTML=T.map((t,i)=>`<option value="${esc(t.n+" — "+t.p)}"></option>`).join("");
+  const find=$("#c-find");
+  const go=()=>{const q=find.value.trim().toLocaleLowerCase("es");if(!q)return;
+    let i=T.findIndex(t=>(t.n+" — "+t.p).toLocaleLowerCase("es")===q);if(i<0)i=T.findIndex(t=>t.n.toLocaleLowerCase("es")===q);if(i<0)i=T.findIndex(t=>t.n.toLocaleLowerCase("es").includes(q));
+    if(i>=0){selectUnit(i,true);find.blur();}};
+  find.addEventListener("change",go);find.addEventListener("keydown",e=>{if(e.key==="Enter")go();});
+}
+$("#b-csv").addEventListener("click",()=>{
+  const M=MODES[MODE],codes=[];M.units.forEach(u=>(u.lines||[]).forEach(l=>{if(!codes.includes(l[0]))codes.push(l[0]);}));
+  const q=v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':String(v);
+  const head=["provincia","subdivision","tipo","ganador","pct_ganador"];codes.forEach(c=>{const n=(CAND[c]||{n:c}).n;head.push(n+" (votos)",n+" (%)");});
+  const rows=[head.map(q).join(",")];
+  M.units.forEach((u,i)=>{const row=[T[i].p,T[i].n,T[i].k,u.w?(CAND[u.w]||{n:u.w}).n:"",u.q!=null?u.q:""];
+    codes.forEach(c=>{const l=(u.lines||[]).find(x=>x[0]===c);row.push(l&&l[1]!=null?l[1]:"",l&&l[2]!=null?l[2]:"");});rows.push(row.map(q).join(","));});
+  save(new Blob(["﻿"+rows.join("\n")],{type:"text/csv;charset=utf-8"}),stem()+".csv");
+});
+
+/* ---------- init ---------- */
+const _M=MODES[MODE];$("#pie1").textContent=_M.pie1!=null?_M.pie1:LAB.pie1;$("#pie2").textContent=_M.pie2!=null?_M.pie2:LAB.pie2;
+drawInsets();drawCabaBubble();drawExterior();
+window.__atlas={setMode,get mode(){return MODE},selectUnit,selectProv,clearSel,zoomAt,resetZoom};
+setMode(MODE);
+})();
+</script>
+</body>
+</html>
