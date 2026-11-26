@@ -86,8 +86,7 @@ caras, CONT = geo.tapar_rendijas(caras, limpiar=[('x', 'fuera')])
 caras = geo.suavizar(caras, CONT)
 CONT = unary_union(list(caras.values())).buffer(0)
 TERR_S = unary_union([g for k, g in caras.items() if k != ('x', 'fuera')]).buffer(0.003).buffer(-0.003)
-li = TERR_S.boundary.intersection(caras[('x', 'fuera')].buffer(0.002))   # solo el borde del territorio que da a «fuera»
-LINEA = unary_union([g for g in getattr(li, 'geoms', [li]) if g.geom_type in ('LineString', 'MultiLineString') and g.length > 0.01])
+LINEA = geo.linea_frontera(TERR_S, caras[('x', 'fuera')], CONT)   # solo el borde del territorio que da a «fuera», sin la costa
 
 # ------------------------------------------------------------------ unidades y colores
 pat = ph.Patrones()

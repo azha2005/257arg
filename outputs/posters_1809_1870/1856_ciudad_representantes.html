@@ -320,7 +320,7 @@ function drawLegend(N){
   });
   if(KEYS){
     y+=(rows.length?22:14);
-    KEYS.keys.filter(([k])=>USED(k)).forEach(([col,lab])=>{el("rect",{x:93,y:y-12,width:16,height:14,fill:col,stroke:"#616161","stroke-width":.8},g);el("text",{x:118,y:y,"font-size":15,fill:"#616161"},g,lab);y+=22;});
+    KEYS.keys.filter(([k,,siempre])=>siempre||USED(k)).forEach(([col,lab])=>{el("rect",{x:93,y:y-12,width:16,height:14,fill:col,stroke:"#616161","stroke-width":.8},g);el("text",{x:118,y:y,"font-size":15,fill:"#616161"},g,lab);y+=22;});
   }
 }
 
@@ -434,7 +434,7 @@ function drawTitle(){
   $("#barnote").textContent=MODES[MODE].note||"";
   document.title=title+" "+year+(set.subtitle?" — "+set.subtitle:"");
 }
-function setMode(m){MODE=m;const _s=document.getElementById("c-modo");if(_s)_s.value=m;recolor();const N=national();drawPie(N);drawLegend(N);drawTiles();drawTitle();renderCard();highlight();}
+function setMode(m){MODE=m;const _s=document.getElementById("c-modo");if(_s)_s.value=m;document.querySelectorAll("[data-modos]").forEach(e=>e.style.display=e.dataset.modos.split(" ").includes(m)?"":"none");recolor();const N=national();drawPie(N);drawLegend(N);drawTiles();drawTitle();renderCard();highlight();}
 
 /* ---------- tooltip ---------- */
 const tip=$("#tip");

@@ -178,6 +178,14 @@ _PAL = {'y1': (253, 237, 150), 'y2': (247, 220, 123), 'o1': (244, 185, 69), 'o2'
 
 
 def _banda(clases, cierre=3):
+    return _banda_c(tuple(clases), cierre)
+
+
+import functools  # noqa: E402
+
+
+@functools.lru_cache(maxsize=None)
+def _banda_c(clases, cierre):
     """Polígono lon/lat de las bandas `clases` del mapa escolar (píxeles cerrados y georreferenciados)."""
     import numpy as np
     from PIL import Image
@@ -208,24 +216,42 @@ def _banda(clases, cierre=3):
     return affinity.affine_transform(pix, [cx[0], cx[1], cy[0], cy[1], cx[2], cy[2]]).buffer(0)
 
 
+LINEAS_FRONTERA = ('1779', '1818', '1822', '1825', '1826', '1833')
+
+
+@functools.lru_cache(maxsize=None)
 def frontera_bsas(linea='1826'):
-    """Territorio bonaerense dentro de la frontera (lon/lat), como build_1827.py: la línea de 1826 del mapa escolar
-    georreferenciado unida a la jurisdicción de Buenos Aires de 1788 del HGIS de las Indias (cubre el noreste) y cortada a la
-    provincia de 1869. linea='1822' quita además las bandas de 1822 a 1826 del mismo mapa (la frontera vigente en 1823-1824;
-    Dolores y la costa de 1818 quedan adentro). Devuelve (territorio, provincia de 1869 con la ciudad)."""
+    """Territorio bonaerense dentro de la frontera (lon/lat), del mapa escolar de avance de la frontera georreferenciado.
+
+    1826 (como build_1827.py): la línea de 1826 unida a la jurisdicción de Buenos Aires de 1788 del HGIS de las Indias (cubre el
+    noreste, que el mapa tapa con texto y ríos). 1822 y 1825: la de 1826 menos las bandas de 1822-1826 o 1825-1826. 1833: suma
+    la banda de 1826-1833. 1779: la jurisdicción de 1788 del HGIS, que sigue la línea de fuertes de 1779-1781, más la banda del
+    mapa hasta 1779. 1818: la de 1779 más la costa de 1818 (Chascomús, Dolores). Todo cortado a la provincia de 1869.
+    Devuelve (territorio, provincia de 1869 con la ciudad)."""
+    assert linea in LINEAS_FRONTERA, linea
     ba, ciu = buenos_aires()
     prov = unary_union([ciu] + list(ba.values())).buffer(0)
     fr = gpd.read_file(FRONT / 'frontera_1826_mapa_escolar.geojson').geometry.iloc[0]
     hg = gpd.read_file(FRONT / 'hgis_indias_jurisdicciones_1787_1788.geojson')
     hba = hg[hg.Nombre == 'Buenos Aires'].geometry.iloc[0]
-    terr = unary_union([fr, hba]).buffer(0.01).buffer(-0.01).intersection(prov)
-    if linea == '1822':
-        banda = _banda(['o1', 'o2'])
+    if linea in ('1779', '1818'):
+        partes = [hba, _banda(['y1'])] + ([_banda(['y2'])] if linea == '1818' else [])
+        terr = unary_union(partes).buffer(0.01).buffer(-0.01).intersection(prov)
+    else:
+        terr = unary_union([fr, hba] + ([_banda(['y1', 'y2', 'o1', 'o2', 'o3'])] if linea == '1833' else [])).buffer(0.01).buffer(-0.01).intersection(prov)
+    if linea in ('1822', '1825'):
+        banda = _banda(['o1', 'o2'] if linea == '1822' else ['o2'])
         terr = terr.difference(banda.buffer(0.015)).buffer(0)
         # piezas sueltas que quedan del lado de afuera (entre la banda y la línea de 1826)
         terr = unary_union([q for q in getattr(terr, 'geoms', [terr]) if q.area > 0.05 or q.distance(banda) > 0.05]).buffer(0)
-    else:
-        assert linea == '1826', linea
+    # sin islas sueltas del mapa escolar lejos del territorio principal
+    piezas = list(getattr(terr, 'geoms', [terr]))
+    grande = max(piezas, key=lambda q: q.area)
+    terr = unary_union([q for q in piezas if q.area > 0.05 or q.distance(grande) < 0.05]).buffer(0)
+    # cada línea contiene a la anterior (restar bandas a la de 1826 recortaba bordes de la jurisdicción de 1788)
+    k = LINEAS_FRONTERA.index(linea)
+    if k:
+        terr = unary_union([terr, frontera_bsas(LINEAS_FRONTERA[k - 1])[0]]).buffer(0)
     resto = prov.difference(terr)
     chicos = [q for q in getattr(resto, 'geoms', [resto]) if q.area < 0.5 and q.distance(terr) < 0.005]
     return unary_union([terr, *chicos]).buffer(0), prov
@@ -306,3 +332,10 @@ def tapar_rendijas(caras, t=0.003, limpiar=(), minimo=0.01):
         j = max(toca, key=toca.get)
         caras[j] = unary_union([caras[j], q]).buffer(0)
     return caras, cont
+
+
+def linea_frontera(terr, fuera, prov, minimo=0.02):
+    """Línea de frontera para dibujar punteada: el borde del territorio que da a «fuera», sin los tramos que van por la costa
+    o el límite provincial (dejaban guiones sueltos en el Delta y al sur de Bahía Blanca) ni los pedacitos."""
+    li = terr.boundary.intersection(fuera.buffer(0.002)).difference(prov.boundary.buffer(0.01))
+    return unary_union([g for g in getattr(li, 'geoms', [li]) if g.geom_type in ('LineString', 'MultiLineString') and g.length > minimo])

@@ -90,6 +90,20 @@ def pct(x):
     return f'{x:.1f}'.replace('.', ',')
 
 
+def sin_islotes(g, minimo=0.01, todos=False):
+    """Quita los islotes y rendijas del SHP de 1869 (Delta, islas de Patagones al sur de Bahía Blanca): partes de menos de `minimo` grados²
+    (unos 120 km²) que no sean la mayor de la unidad, y huecos de menos de eso. Con todos=True (contorno), quita todas las partes
+    chicas. Sin esto, el contorno los dibujaba como garabatos."""
+    from shapely.geometry import Polygon
+    partes = [q for q in getattr(g, 'geoms', [g]) if q.geom_type == 'Polygon' and not q.is_empty]
+    if not partes:
+        return g
+    mayor = max(partes, key=lambda q: q.area)
+    keep = [Polygon(q.exterior, [h for h in q.interiors if Polygon(h).area >= minimo])
+            for q in partes if q.area >= minimo or (q is mayor and not todos) or (todos and q is mayor)]
+    return unary_union(keep).buffer(0) if keep else g
+
+
 def construir(here, nombre, *, titulo_pagina, title, year, unidades, modos, cand, encuadre=None, area=(640, 132, 1100, 1490),
               contorno=None, etiquetas=(), recuadros=(), patrones=None, bins=None, bin_labels=None, shade_k=SHADE_K,
               labels=None, buscar='Buscar unidad…', todas='Todas las unidades', selector=None, lineas=(), slug=None, simpl=0.25,
@@ -104,7 +118,7 @@ def construir(here, nombre, *, titulo_pagina, title, year, unidades, modos, cand
     """
     esc = _html.escape
     pat = patrones or Patrones()
-    geoms = [u['geom'] for u in unidades]
+    geoms = [sin_islotes(u['geom']) for u in unidades]
     if encuadre is None:
         encuadre = unary_union(geoms)
     if not isinstance(encuadre, (tuple, list)):
@@ -166,10 +180,18 @@ def construir(here, nombre, *, titulo_pagina, title, year, unidades, modos, cand
     body = ['<defs>' + ''.join(pat.defs) + '</defs>']
     for i, gg in enumerate(G):
         body.append('<path class="d" data-i="%d" d="%s"/>' % (i, geom_d(gg)))
-    cont = contorno if contorno is not None else unary_union(geoms)
+    cont = sin_islotes(contorno if contorno is not None else unary_union(geoms), todos=True)
     body.append('<path class="out" d="%s"/>' % line_d(shapely.transform(cont, proj).simplify(simpl).boundary))
-    for cls, gg, _css in lineas:
-        body.append(f'<path class="{cls}" d="{line_d(shapely.transform(gg, proj).simplify(simpl))}"/>')
+    for item in lineas:
+        # (clase, geom, css[, modos]): con modos, la línea solo se ve en esos modos (fronteras que cambian año por año)
+        cls, gg = item[0], item[1]
+        modos_l = item[3] if len(item) > 3 else None
+        attr = f' data-modos="{" ".join(modos_l)}"' if modos_l else ''
+        if gg.geom_type in ('Polygon', 'MultiPolygon'):      # superficie (p. ej. lo que queda fuera de la frontera)
+            d = geom_d(shapely.transform(gg, proj).simplify(simpl))
+        else:
+            d = line_d(shapely.transform(gg, proj).simplify(simpl))
+        body.append(f'<path class="{cls}"{attr} d="{d}"/>')
     def window(b, aspect, pad=0.06):
         x0, y0, x1, y1 = b
         ww, hh = (x1 - x0) * (1 + 2 * pad), (y1 - y0) * (1 + 2 * pad)
@@ -244,7 +266,7 @@ def construir(here, nombre, *, titulo_pagina, title, year, unidades, modos, cand
         assert tpl.count(old) == count, (old[:80], tpl.count(old))
         tpl = tpl.replace(old, new)
 
-    extra_css = ''.join(f'\n.{cls}{{{css}}}' for cls, _g, css in lineas)
+    extra_css = ''.join(f'\n.{c}{{{css}}}' for c, css in dict((it[0], it[2]) for it in lineas).items())
     sub('<title>Atlas electoral</title>', f'<title>{esc(titulo_pagina)}</title>')
     sub('style="--v-d:inline;--v-dc:inline;--v-pb:inline;--sd:1.5px;--sp:3px;--so:3.2px"',
         'style="--v-d:inline;--v-out:inline;--v-sl:inline;--v-mk:inline;--v-ln:inline;--sd:1.5px;--sp:3px;--so:2.6px"')
@@ -280,7 +302,7 @@ function drawInsets(){
   });
   if(KEYS){
     y+=(rows.length?22:14);
-    KEYS.keys.filter(([k])=>USED(k)).forEach(([col,lab])=>{el("rect",{x:93,y:y-12,width:16,height:14,fill:col,stroke:"#616161","stroke-width":.8},g);el("text",{x:118,y:y,"font-size":15,fill:"#616161"},g,lab);y+=22;});
+    KEYS.keys.filter(([k,,siempre])=>siempre||USED(k)).forEach(([col,lab])=>{el("rect",{x:93,y:y-12,width:16,height:14,fill:col,stroke:"#616161","stroke-width":.8},g);el("text",{x:118,y:y,"font-size":15,fill:"#616161"},g,lab);y+=22;});
   }''')
     sub('''  const LG=MODES[MODE].legend;                                   // leyenda propia para mapas de color explícito (coropletas)''',
         '''  const LG0=MODES[MODE].legend;const LG=(LG0&&LG0.stops)?LG0:null;   // leyenda propia para mapas de color explícito (coropletas)
@@ -334,7 +356,8 @@ function drawLegend(N){''')
         '  const PF=MODES[MODE].piefoot;if(PF)PF.forEach(([c,lab,v],i)=>{const y=(MODES[MODE].piefoot_y||512)+i*22;'
         'if(c)el("rect",{x:52,y:y-12,width:13,height:13,fill:c},g);el("text",{x:72,y,"font-size":16,fill:"#616161"},g,lab);'
         'el("text",{x:322,y,"font-size":16,fill:"#616161","text-anchor":"end","font-weight":700},g,v);});')
-    sub('function setMode(m){MODE=m;', 'function setMode(m){MODE=m;const _s=document.getElementById("c-modo");if(_s)_s.value=m;')
+    sub('function setMode(m){MODE=m;', 'function setMode(m){MODE=m;const _s=document.getElementById("c-modo");if(_s)_s.value=m;'
+        'document.querySelectorAll("[data-modos]").forEach(e=>e.style.display=e.dataset.modos.split(" ").includes(m)?"":"none");')
     if bandera:
         # otra bandera en la caja del año (bandera = dict(png=ruta, titulo=texto)); al pasar el cursor por el título, el año se
         # aclara y se ve la bandera entera

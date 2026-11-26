@@ -28,6 +28,9 @@ ANIOS = sorted({r['fecha'] for r in RUR})
 ORDEN_XII = ['Monsalvo', 'Tandil', 'Dolores', 'Pila', 'Azul', 'Tapalqué', 'Tuyú', 'Vecino', 'Lobería', 'Las Flores', 'Tordillo', 'Mar Chiquita', 'Ajó']
 
 ba, ciu = geo.buenos_aires()
+# Frontera de cada elección: la línea del mapa escolar de avance de la frontera más cercana anterior a la fecha (1779: fuertes de
+# 1779-1781; 1818: la costa de Chascomús y Dolores; 1822; 1825; 1826; 1833: la campaña de Rosas de 1833-34, desde 1835).
+FRONTERA = {'1815': '1779', '1821': '1818', '1823': '1822', '1825': '1825', '1828': '1826', '1830': '1826', '1833': '1826'}
 
 
 def miembros(celda):
@@ -79,6 +82,9 @@ CORT = [100, 200, 300, 400, 600, 1000]
 COL = ph.rampa('#2e6b3f', 7, .3)
 UNI = {c: pat.rayado('h_uni_' + c[1:], c, 'rgba(255,255,255,.55)', 7, 1.4) for c in COL}
 NOEL = pat.rayado('h_noel', ph.GRIS2, '#ffffff', 6, 1.4)
+pat.defs.append('<pattern id="k_front" patternUnits="objectBoundingBox" width="1" height="1"><rect width="16" height="14" fill="#fff"/>'
+                '<path d="M1 7h5M9 7h5" stroke="#3a3a3a" stroke-width="2.2"/></pattern>')
+KFRONT = 'url(#k_front)'
 U = [dict(n='Ciudad', k='ciudad', p='Ciudad', geom=ciu)] + [dict(n=geo.bonito(p), k='partido de 1869', p='Campaña', geom=ba[p], shp=p) for p in sorted(ba)]
 CAND = {'CAM': dict(n='Campaña', sub='Votantes de las mesas rurales', base='#2e6b3f', logo=''),
         'CIU': dict(n='Ciudad', sub='Votantes de la ciudad', base='#7b1e3a', logo='')}
@@ -91,8 +97,8 @@ for a in ANIOS:
     for u in U:
         if u['k'] == 'ciudad':
             cv = C1.get((a, 'Ciudad de Buenos Aires'))
-            units.append(dict(fill=ph.GRIS, metrics=[['Votantes de la ciudad', ph.fmt(cv) if cv else 's/d']],
-                              note='La ciudad va aparte (cuadro 1): el mapa es de la campaña.'))
+            units.append(dict(fill=ph.coropleta(cv, CORT, COL) if cv else ph.BEIGE, metrics=[['Votantes de la ciudad', ph.fmt(cv) if cv else 's/d']],
+                              note='Votantes de la ciudad, Galimberti, cuadro 1 (no hay detalle por parroquia en esta serie). Misma escala que los partidos.'))
             continue
         x = d.get(u['shp'])
         if not x:
@@ -119,10 +125,11 @@ for a in ANIOS:
             'gris liso: partido de 1869 sin fila ese año. Las filas suman exacto el total impreso de la campaña. Geometría: partidos del '
             'censo de 1869 (Rodríguez y De Grande, CEUR-CONICET); los nombres de época (Guardia de Luján, Fortín de Areco...) van a su '
             'partido de 1869 por comun/alias_partidos_bsas.csv.')
-    MODES.append(dict(id=f'y{a}', tile=a, opcion=a, year=a, subtitle=f'Galimberti · cuadro {cuadro}', note=nota, units=units, national=NAT, prov=PROV,
+    fl = FRONTERA.get(a, '1833')
+    MODES.append(dict(id=f'y{a}', tile=a, opcion=a, year=a, subtitle=f'Campaña {ph.fmt(cam)} · ciudad {ph.fmt(cv)}', note=nota + f' Frontera: línea de {fl} del mapa escolar de avance de la frontera, georreferenciado (aproximada); lo de afuera, aclarado.', units=units, national=NAT, prov=PROV,
                       legend=dict(title='Votantes por partido o celda', bars=False, stops=[[c, l] for c, l in zip(COL, ['-100', '100', '200', '300', '400', '600', '+1.000'])],
                                   keys=[[UNI[COL[3]], 'Rayado: celda unificada (varios partidos)'], [NOEL, 'Sin elecciones'], [ph.BEIGE, 'Sin datos'],
-                                        [ph.GRIS, 'Sin fila ese año / ciudad aparte']]),
+                                        [ph.GRIS, 'Sin fila ese año'], [KFRONT, f'Frontera de {fl} (aproximada)', True]]),
                       pie1='Votantes: campaña y ciudad', pie2='(cuadro 1)', side=side))
 # Las claves de rayado unificado se muestran con cualquier tono usado
 for m in MODES:
@@ -132,12 +139,21 @@ for m in MODES:
     else:
         m['legend']['keys'] = m['legend']['keys'][1:]
 
+PROV_BA = unary_union([ciu] + list(ba.values())).buffer(0)
+LINEAS = []
+for fl in sorted(set(FRONTERA.get(a, '1833') for a in ANIOS)):
+    t, _p = geo.frontera_bsas(fl)
+    modos_fl = [f'y{a}' for a in ANIOS if FRONTERA.get(a, '1833') == fl]
+    fuera = PROV_BA.difference(t).difference(ba['Patagones']).buffer(0)
+    li = geo.linea_frontera(t, fuera, PROV_BA)
+    LINEAS.append(('velo', fuera, 'fill:rgba(255,255,255,.55);fill-rule:evenodd;stroke:none;pointer-events:none', modos_fl))
+    LINEAS.append(('front', li, 'fill:none;stroke:#3a3a3a;stroke-width:2.2px;stroke-dasharray:9 6;pointer-events:none', modos_fl))
 caja = unary_union([u['geom'] for u in U if u['k'] == 'ciudad' or any(u.get('shp') in DATOS[a] for a in ANIOS)
                     and u.get('shp') not in ('Patagones', 'Bahia Blanca')])
 REC = [dict(label='Alrededores de la ciudad', bbox=(-58.80, -34.85, -58.30, -34.40), f=[1460, 128, 440, 400], so=2.2)]
 res = ph.construir(HERE, 'atlas_ba1815_1860', titulo_pagina='Votantes de la campaña de Buenos Aires, 1815-1860', title='Votantes de la campaña de Buenos Aires,',
                    year=ANIOS[0], unidades=U, modos=MODES, cand=CAND, encuadre=caja, contorno=unary_union([ciu] + list(ba.values())),
-                   recuadros=REC, patrones=pat, selector='Año', buscar='Buscar partido…', todas='Toda la provincia')
+                   recuadros=REC, patrones=pat, selector='Año', buscar='Buscar partido…', todas='Toda la provincia', lineas=LINEAS)
 control = dict(fuente=str(CSV.relative_to(ROOT)), anios=ANIOS, partidos_con_fila={a: len(d) for a, d in DATOS.items()},
                sin_poligono_1869=SIN_POL, serie_cuadro1=serie, poster=dict(res, estados=None))
 (HERE / 'CONTROL_ba1815_1860.json').write_text(json.dumps(control, ensure_ascii=False, indent=1), encoding='utf-8')
