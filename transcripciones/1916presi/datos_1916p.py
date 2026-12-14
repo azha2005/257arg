@@ -19,8 +19,14 @@ ROOT = HERE.parents[1]
 # Wikipedia (rev. 176409558): fila de la tabla -> bloque del atlas. CON = Rojas-Serú (Concentración Conservadora);
 # PDP = De la Torre-Carbó (PDP, Unión Provincial de Salta, Concentración Catamarqueña); DIS = UCR Disidente (Santa Fe).
 NATIONAL = dict(art='Elecciones presidenciales de Argentina de 1916',
-                blocs=dict(UCR=340802, CON=150245, PDP=135308, PS=66397, DIS=28116),
-                otros=347, positivos=721215, blancos=26256, dif=0, total=747471, inscriptos=1189254)
+                blocs=dict(UCR=340802, CON=150245, PDP=121691, PS=66397, DIS=28116),
+                otros=1107, positivos=708358, blancos=26256, dif=0, total=734614, inscriptos=1189254)
+# Corrección de Capital Federal (14-dic-2026, pedido del usuario) con el acta de proclamación de la Junta Escrutadora
+# (expediente 21-P-1916, pp. 6-7): el PDP no presentó lista de electores; los 13.617 de la tabla de la Wikipedia son de
+# Carlos Ibarguren, candidato a diputado. La tabla omite la lista del Partido Socialista Argentino (760). Votantes de Capital
+# con el mismo criterio de la tabla (suma de las listas, sin blancos): 115.259. Wikipedia: PDP 135.308, otros 347,
+# positivos 721.215, votantes 747.471.
+CORRECCION_PROV = {'Capital Federal': dict(PDP=None, otros=760, vot=61604 + 52895 + 760)}
 assert sum(NATIONAL['blocs'].values()) + NATIONAL['otros'] == NATIONAL['positivos']
 assert NATIONAL['positivos'] + NATIONAL['blancos'] == NATIONAL['total']
 
@@ -34,7 +40,7 @@ LISTA = {
             'Corrientes': 'Demócratas (lista De la Torre)'},
     'PS': {None: 'Partido Socialista'},
     'DIS': {None: 'UCR Disidente'},
-    'OTR': {'Buenos Aires': 'Partido Socialista Argentino'},
+    'OTR': {'Buenos Aires': 'Partido Socialista Argentino', 'Capital Federal': 'Partido Socialista Argentino'},
 }
 
 
@@ -50,6 +56,7 @@ def wiki_prov():
     for p, d in raw.items():
         if p == 'Total':
             continue
+        d = {**d, **CORRECCION_PROV.get(p, {})}
         P, bloc = {}, {}
         for b in ('UCR', 'CON', 'PDP', 'PS'):
             if d[b]:
@@ -76,7 +83,7 @@ def _row(prov, name, P, bloc, fuente, ins=None, vot=None, blancos=0, circ=None, 
 
 
 def capital():
-    """Circunscripciones 1-20 de Capital Federal; La Nación 16-abr p. 11 confirma que el PDP no presentó lista de electores (13.617 en Wiki corresponde a Carlos Ibarguren diputado)."""
+    """Circunscripciones 1-20 de Capital Federal; La Nación 16-abr p. 11 y el acta de proclamación (21-P-1916, pp. 6-7) confirman que el PDP no presentó lista de electores (13.617 en Wiki corresponde a Carlos Ibarguren diputado)."""
     lp = list(csv.DictReader(open(HERE / 'capital_laprensa.csv', encoding='utf-8')))
     cd = {}
     for r in csv.DictReader(open(ROOT / 'datos/canton_ciudad/cd_largo.csv', encoding='utf-8-sig')):

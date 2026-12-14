@@ -20,13 +20,13 @@ Por pedido del usuario se pintan Coronel Pringles y General Pedernera con los tr
 
 ## Resultado nacional y provincial
 
-La torta, las barras, las métricas y la ficha de cada provincia salen de la tabla del artículo «Elecciones presidenciales de Argentina de 1916» de la Wikipedia en español (rev. 176409558; `transcripciones/1916presi/w1916.txt` y `wiki_provincias_1916.json`), con clave propia `WIKI['1916p']` en `comun/wikitop.py`.
+La torta, las barras, las métricas y la ficha de cada provincia salen de la tabla del artículo «Elecciones presidenciales de Argentina de 1916» de la Wikipedia en español (rev. 176409558; `transcripciones/1916presi/w1916.txt` y `wiki_provincias_1916.json`), con clave propia `WIKI['1916p']` en `comun/wikitop.py`. **Corrección de la Capital (14-dic-2026, pedido del usuario):** con el acta de proclamación (21-P-1916, pp. 6-7) se sacan al PDP los 13.617 votos de Ibarguren, que eran de diputado, y se suman los 760 del Partido Socialista Argentino (`CORRECCION_PROV` en `datos_1916p.py`; el JSON de la Wikipedia queda como está). Resultado: De la Torre 121.691 (17,18 %), positivos 708.358, votantes 734.614 (61,77 %); Yrigoyen 48,11 %, Rojas 21,21 %, Justo 9,37 %, Disidentes 3,97 %. La corrección propuesta al artículo está en `commons/1916p/boletas_y_logos/ARTICULO_1916.md`.
 
 | Bloque | Votos | Qué suma |
 |---|---:|---|
 | UCR (Yrigoyen) | 340.802 | Unión Cívica Radical; en Santa Fe, los radicales situacionistas |
 | CON (Rojas) | 150.245 | Concentración Conservadora: Conservador (Buenos Aires, La Rioja), Popular (Mendoza, San Luis), Unión Democrática (Santiago), Autonomista (Corrientes), Concentración Cívica (San Juan), Provincial (Jujuy) |
-| PDP (De la Torre) | 135.308 | PDP; Unión Provincial (Salta); Concentración Catamarqueña; demócratas de Córdoba, Entre Ríos y Tucumán; liberales de Corrientes |
+| PDP (De la Torre) | 121.691 (135.308 en la Wikipedia) | PDP; Unión Provincial (Salta); Concentración Catamarqueña; demócratas de Córdoba, Entre Ríos y Tucumán; liberales de Corrientes |
 | PS (Justo) | 66.397 | Partido Socialista |
 | DIS | 28.116 | UCR Disidente de Santa Fe (sin fórmula) |
 | otros | 347 | Partido Socialista Argentino (Buenos Aires) |
@@ -82,7 +82,7 @@ Territorios nacionales y Los Andes: gris, no votaban.
 
 Las diferencias se dejan como están; no se ajusta nada.
 - **Buenos Aires:** *La Vanguardia* suma más que la Wikipedia, y sus propios totales impresos (PR 85.680, PC 91.816, PS 7.182) tampoco cierran con las filas. En Salto se corrige con *La Nación* 13-abr p. 10 (`437/1.044/11`), y en San Antonio de Areco consta en reserva que *La Nación* invierte `708 CON / 550 UCR`.
-- **Capital:** el cuadro de *La Prensa* no trae columna demócrata por circunscripción. *La Nación* 16-abr p. 11 confirma que el PDP no presentó lista de electores en Capital y que los 13.617 votos provienen de Carlos Ibarguren, candidato a diputado (en el modo PDP Capital sigue en 0 %).
+- **Capital:** el cuadro de *La Prensa* no trae columna demócrata por circunscripción. *La Nación* 16-abr p. 11 confirma que el PDP no presentó lista de electores en Capital y que los 13.617 votos provienen de Carlos Ibarguren, candidato a diputado (en el modo PDP Capital sigue en 0 %). Lo confirma el acta oficial de proclamación de la Junta Escrutadora del 15 de abril (expediente [21-P-1916, pp. 6-7](https://apym.hcdn.gob.ar/uploads/expedientes/pdf/21-p-1916.pdf#page=6)): en electores solo hay tres listas, UCR 61.602-61.604, PS 52.894-52.895 y una tercera de 760 sin nombre de partido; los 13.617 de Ibarguren están en la tabla de diputados. Los 14 electores socialistas salieron por sorteo (art. 57 de la ley 8871) entre candidatos empatados.
 - **Cotejo:** las lecturas de prensa contra los diputados de cada departamento están en `transcripciones/1916presi/cotejo_prensa_vs_diputados.csv` (398 filas). Casi todas quedan a menos del 2 %. Los desvíos grandes son de una sola lista (por ejemplo, disidentes de San Justo y San Martín en Santa Fe, o demócratas de Marcos Juárez y San Justo en Córdoba) y se conservan como en el diario. Los desvíos de La Rioja (hasta +1.589 %) no son de la prensa: son los errores del cuadro de Cantón que deja ver el acta (arriba, en Reservas).
 
 ## Reservas

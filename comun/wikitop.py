@@ -272,9 +272,11 @@ WIKI['1916p'] = dict(
     art='Elecciones presidenciales de Argentina de 1916',
     # UCR = Yrigoyen-Luna; CON = Rojas-Serú (Concentración Conservadora: Conservador, Popular, Unión Democrática, Autonomista de
     # Corrientes, Concentración Cívica, Provincial de Jujuy); PDP = De la Torre-Carbó (PDP, Unión Provincial, Concentración
-    # Catamarqueña); DIS = UCR Disidente (Santa Fe); otros = Partido Socialista Argentino (Buenos Aires)
-    blocs={'UCR': 340802, 'CON': 150245, 'PDP': 135308, 'PS': 66397, 'DIS': 28116},
-    otros=347, positivos=721215, blancos=26256, dif=0, total=747471, inscriptos=1189254,
+    # Catamarqueña); DIS = UCR Disidente (Santa Fe); otros = Partido Socialista Argentino (Buenos Aires 347 y Capital 760)
+    # Corregido con el acta de Capital (21-P-1916, pp. 6-7): sin los 13.617 de Ibarguren (diputado) en el PDP y con los
+    # 760 del Partido Socialista Argentino de Capital. La tabla de la Wikipedia da PDP 135.308, otros 347, positivos 721.215.
+    blocs={'UCR': 340802, 'CON': 150245, 'PDP': 121691, 'PS': 66397, 'DIS': 28116},
+    otros=1107, positivos=708358, blancos=26256, dif=0, total=734614, inscriptos=1189254,
     lab_pos='Votos positivos', lab_bla='En blanco')
 assert sum(WIKI['1916p']['blocs'].values())+WIKI['1916p']['otros']==WIKI['1916p']['positivos']
 

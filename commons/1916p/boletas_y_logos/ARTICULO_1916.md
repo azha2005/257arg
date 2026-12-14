@@ -2,6 +2,8 @@
 
 Artículo: https://es.wikipedia.org/wiki/Elecciones_presidenciales_de_Argentina_de_1916 (texto leído el 2026-12-14; copia local en `_local/w1916presi_actual.txt`). **Hacerlos después de subir** las boletas, los logos y los mapas: si un archivo no existe en Commons, el enlace sale en rojo. Los edita el usuario; desde el proyecto no se toca la Wikipedia.
 
+**Atajo:** [`articulo_1916_corregido.wiki`](articulo_1916_corregido.wiki) es el artículo entero con los cinco cambios, armado sobre la revisión 176409558 (la vigente el 2026-12-14). Si nadie editó el artículo desde entonces, se puede pegar entero; si no, aplicar a mano lo de [`articulo_1916.diff`](articulo_1916.diff). Se regenera con `python commons/boletas_1916.py`.
+
 ## 1. Logos en los cuadros de «Candidaturas»
 
 **Unión Cívica Radical.** El cuadro usa el escudo, que es de 1931. En 1916 el emblema era la bandera bicolor (ya está en Commons). Reemplazar
@@ -90,3 +92,25 @@ Boleta elecciones argentinas de 1916 - Diputado La Rioja - Pelagio B. Luna.png|B
 Boleta elecciones argentinas de 1916 - Diputado La Rioja - José María Jaramillo.png|Boleta para diputado por La Rioja (José María Jaramillo).
 </gallery>
 ```
+
+## 5. Corrección del resultado: el PDP no compitió por electores en la Capital
+
+El acta de proclamación de la Junta Escrutadora de la Capital, del 15 de abril de 1916 (expediente [21-P-1916, pp. 6-7](https://apym.hcdn.gob.ar/uploads/expedientes/pdf/21-p-1916.pdf#page=6)), trae solo tres listas de electores: UCR (61.602 a 61.604), Partido Socialista (52.894 a 52.895) y Partido Socialista Argentino (760). Los 13.617 votos que la tabla le da al PDP en la Capital son los de Carlos Ibarguren en la lista de **diputados** de la misma acta. Lo confirma *La Nación* del 16 de abril de 1916, p. 11. La tabla también omite los 760 del Partido Socialista Argentino. Como los votantes de la Capital eran la suma de las listas (128.116 = 61.604 + 13.617 + 52.895), la tabla cerraba igual y nada avisaba del error.
+
+| | Antes | Después |
+|---|---:|---:|
+| De la Torre (total) | 135.308 (18,76 %) | 121.691 (17,18 %) |
+| Partido Demócrata Progresista | 115.604 (16,03 %) | 101.987 (14,40 %) |
+| Partido Socialista Argentino | 347 (0,05 %) | 1.107 (0,16 %) |
+| Yrigoyen | 47,25 % | 48,11 % |
+| Rojas | 20,83 % | 21,21 % |
+| Justo | 9,21 % | 9,37 % |
+| UCR Disidente | 3,90 % | 3,97 % |
+| Votos positivos | 721.215 | 708.358 |
+| Votantes y participación | 747.471 (62,85 %) | 734.614 (61,77 %) |
+| Capital: UCR / PS / otros | 48,08 / 41,29 / — % | 53,45 / 45,89 / 0,66 % |
+| Capital: votantes | 128.116 (77,23 %) | 115.259 (69,48 %) |
+
+Cambia en la ficha (`válidos`, `votantes`, `participación`, los porcentajes, `votos3`, `votos5`), en el texto de «Resultados» (62,85 % y 47,25 %), en la tabla nacional (con todos los porcentajes de las filas), en la fila de la Capital y en la fila «Total» de «Resultados por distrito». La nota que lo explica, con la referencia al acta, va en el total de De la Torre y en la celda de 760. Los electores no cambian: en la Capital el PDP salía tercero de todos modos. Los votantes de la Capital siguen el criterio de la tabla (suma de las listas, sin blancos).
+
+Resumen de edición sugerido: «Capital: el PDP no presentó lista de electores; los 13.617 votos eran de Ibarguren (diputado). Se agregan los 760 del Partido Socialista Argentino. Fuente: acta de la Junta Escrutadora, expediente HCDN 21-P-1916».

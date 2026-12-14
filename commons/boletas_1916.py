@@ -202,6 +202,8 @@ def articulo():
 
 Artículo: https://es.wikipedia.org/wiki/Elecciones_presidenciales_de_Argentina_de_1916 (texto leído el {FECHA}; copia local en `_local/w1916presi_actual.txt`). **Hacerlos después de subir** las boletas, los logos y los mapas: si un archivo no existe en Commons, el enlace sale en rojo. Los edita el usuario; desde el proyecto no se toca la Wikipedia.
 
+**Atajo:** [`articulo_1916_corregido.wiki`](articulo_1916_corregido.wiki) es el artículo entero con los cinco cambios, armado sobre la revisión 176409558 (la vigente el {FECHA}). Si nadie editó el artículo desde entonces, se puede pegar entero; si no, aplicar a mano lo de [`articulo_1916.diff`](articulo_1916.diff). Se regenera con `python commons/boletas_1916.py`.
+
 ## 1. Logos en los cuadros de «Candidaturas»
 
 **Unión Cívica Radical.** El cuadro usa el escudo, que es de 1931. En 1916 el emblema era la bandera bicolor (ya está en Commons). Reemplazar
@@ -279,10 +281,114 @@ Boletas agregadas a las actas de las juntas escrutadoras, conservadas en los exp
 {gal_bol}
 </gallery>
 ```
+
+## 5. Corrección del resultado: el PDP no compitió por electores en la Capital
+
+El acta de proclamación de la Junta Escrutadora de la Capital, del 15 de abril de 1916 (expediente [21-P-1916, pp. 6-7](https://apym.hcdn.gob.ar/uploads/expedientes/pdf/21-p-1916.pdf#page=6)), trae solo tres listas de electores: UCR (61.602 a 61.604), Partido Socialista (52.894 a 52.895) y Partido Socialista Argentino (760). Los 13.617 votos que la tabla le da al PDP en la Capital son los de Carlos Ibarguren en la lista de **diputados** de la misma acta. Lo confirma *La Nación* del 16 de abril de 1916, p. 11. La tabla también omite los 760 del Partido Socialista Argentino. Como los votantes de la Capital eran la suma de las listas (128.116 = 61.604 + 13.617 + 52.895), la tabla cerraba igual y nada avisaba del error.
+
+| | Antes | Después |
+|---|---:|---:|
+| De la Torre (total) | 135.308 (18,76 %) | 121.691 (17,18 %) |
+| Partido Demócrata Progresista | 115.604 (16,03 %) | 101.987 (14,40 %) |
+| Partido Socialista Argentino | 347 (0,05 %) | 1.107 (0,16 %) |
+| Yrigoyen | 47,25 % | 48,11 % |
+| Rojas | 20,83 % | 21,21 % |
+| Justo | 9,21 % | 9,37 % |
+| UCR Disidente | 3,90 % | 3,97 % |
+| Votos positivos | 721.215 | 708.358 |
+| Votantes y participación | 747.471 (62,85 %) | 734.614 (61,77 %) |
+| Capital: UCR / PS / otros | 48,08 / 41,29 / — % | 53,45 / 45,89 / 0,66 % |
+| Capital: votantes | 128.116 (77,23 %) | 115.259 (69,48 %) |
+
+Cambia en la ficha (`válidos`, `votantes`, `participación`, los porcentajes, `votos3`, `votos5`), en el texto de «Resultados» (62,85 % y 47,25 %), en la tabla nacional (con todos los porcentajes de las filas), en la fila de la Capital y en la fila «Total» de «Resultados por distrito». La nota que lo explica, con la referencia al acta, va en el total de De la Torre y en la celda de 760. Los electores no cambian: en la Capital el PDP salía tercero de todos modos. Los votantes de la Capital siguen el criterio de la tabla (suma de las listas, sin blancos).
+
+Resumen de edición sugerido: «Capital: el PDP no presentó lista de electores; los 13.617 votos eran de Ibarguren (diputado). Se agregan los 760 del Partido Socialista Argentino. Fuente: acta de la Junta Escrutadora, expediente HCDN 21-P-1916».
 """
     (OUT / 'ARTICULO_1916.md').write_text(txt, encoding='utf-8')
+    return res, gal_map, gal_bol
+
+
+REF_ACTA = ('<ref name="acta21P">{{cita web |url=https://apym.hcdn.gob.ar/uploads/expedientes/pdf/21-p-1916.pdf '
+            '|título=Acta de proclamación de Electores de Presidente y Vice presidente y Diputados por el Distrito Electoral de la Capital Federal '
+            '|editorial=Junta Escrutadora del Distrito Electoral de la Capital; expediente 21-P-1916 de la Cámara de Diputados de la Nación '
+            '|fecha=15 de abril de 1916 |fechaacceso=14 de diciembre de 2026}} (pp. 6-7)</ref>')
+NOTA_CAP = ('{{refn|group=lower-alpha|name=capital pdp|En la Capital Federal el Partido Demócrata Progresista no presentó lista de '
+            'electores de presidente: según el acta de proclamación, solo compitieron las listas de la UCR, del Partido Socialista y del '
+            'Partido Socialista Argentino (760 votos). Los 13.617 votos que se le solían atribuir son los de Carlos Ibarguren, primer '
+            'candidato a diputado de la lista demócrata progresista.' + REF_ACTA + '}}')
+Q3 = "'" * 3   # negrita del wikitexto
+
+
+def _sub(seg, cambios):
+    for a, b in cambios:
+        assert seg.count(a) == 1, (a, seg.count(a))
+        seg = seg.replace(a, b)
+    return seg
+
+
+def _tramo(t, ini, fin, cambios):
+    i = t.index(ini); j = t.index(fin, i)
+    return t[:i] + _sub(t[i:j], cambios) + t[j:]
+
+
+def articulo_corregido(res, gal_map, gal_bol):
+    """Artículo completo con todos los cambios de ARTICULO_1916.md, sobre la revisión 176409558 (= w1916.txt)."""
+    base = (ROOT / 'transcripciones/1916presi/w1916.txt').read_text(encoding='utf-8').replace('\r\n', '\n')
+    t = base
+    # 1. logos de los cuadros
+    t = _sub(t, [('[[Archivo:Escudo de la UCR.svg|90px|centro|link=Unión Cívica Radical]]',
+                  '[[Archivo:Flag of Radical Civic Union.svg|90px|centro|link=Unión Cívica Radical]]'),
+                 ('[[Archivo:Escudo_del_PDP.svg|105px|link=Partido Demócrata Progresista]]',
+                  '[[Archivo:Logo del Partido Demócrata de Córdoba (boleta de 1919).svg|90px|link=Partido Demócrata Progresista]]')])
+    i = t.index('=== Concentración Conservadora ==='); j = t.index('|-\n', i) + 3
+    t = t[:j] + ('| colspan="2" style="background:white;" |[[Archivo:Bandera de la Concentración Cívica de San Juan (boleta de 1916, en color).svg'
+                 '|80px|centro|link=Concentración Nacional]]\n|-\n') + t[j:]
+    # 2. mapa de la ficha
+    t = _sub(t, [('| mapa = File:1916 Argentine presidential election.png\n| mapa_tamaño = 200px\n| mapa_título = Mapa del resultado de la elección',
+                  f'| mapa = File:{res}\n| mapa_tamaño = 250px\n| mapa_título = Resultado por departamento: voto a las listas de electores. '
+                  'Gris: territorios nacionales y departamentos sin cifra; rayado: estimación.'),
+                 ('=== Resultados por distrito ===\n',
+                  '=== Resultados por distrito ===\n[[Archivo:1916 Argentine presidential election.png|miniaturadeimagen|Resultado por provincia.]]\n')])
+    # 5. corrección de Capital: ficha, texto, tabla nacional, fila de Capital y total
+    t = _sub(t, [('| participación = 62.85', '| participación = 61.77'), ('| votantes = 747471', '| votantes = 734614'),
+                 ('| válidos = 721215', '| válidos = 708358'), ('| porcentaje1 = 47.25', '| porcentaje1 = 48.11'),
+                 ('| porcentaje2 = 20.83', '| porcentaje2 = 21.21'), ('| votos3 = 135308', '| votos3 = 121691'),
+                 ('| porcentaje3 = 18.76', '| porcentaje3 = 17.18'), ('| porcentaje4 = 9.21', '| porcentaje4 = 9.37'),
+                 ('| porcentaje5         = 3.95', '| porcentaje5         = 4.13'), ('| votos5              = 28463', '| votos5              = 29223'),
+                 ('La participación fue del 62,85%', 'La participación fue del 61,77%'), ('con el 47,25% del voto popular', 'con el 48,11% del voto popular')])
+    t = _tramo(t, '== Resultados ==', '=== Resultados por distrito ===', [
+        ('| 47,25\n', '| 48,11\n'), ('| 13,33\n', '| 13,57\n'), ('| 2,24\n', '| 2,28\n'), ('| 1,93\n', '| 1,97\n'),
+        ('| 1,34\n', '| 1,36\n'), ('| 1,27\n', '| 1,29\n'), ('| 0,73\n', '| 0,74\n'), ('| 20,83\n', '| 21,21\n'),
+        ('| 115.604\n| 16,03\n', '| 101.987\n| 14,40\n'), ('| 1,51\n', '| 1,54\n'), ('| 1,22\n', '| 1,24\n'),
+        ('| 135.308\n| 18,76\n', '| 121.691' + NOTA_CAP + '\n| 17,18\n'), ('| 9,21\n', '| 9,37\n'), ('| 3,90\n', '| 3,97\n'),
+        ('| 347\n| 0,05\n', '| 1.107\n| 0,16\n'), ('| 721.215\n! style="text-align:right;"| 96,49', '| 708.358\n! style="text-align:right;"| 96,43'),
+        ('| 3,51\n', '| 3,57\n'), ('| 747.471\n! style="text-align:right;"| 62,85', '| 734.614\n! style="text-align:right;"| 61,77')])
+    t = _tramo(t, '| [[Capital Federal]]\n| 44', '|-bgcolor=', [
+        (f'| {Q3}48,08{Q3}', f'| {Q3}53,45{Q3}'), ('| 13.617\n| 10,63\n', '| —\n| —\n'), ('| 41,29\n', '| 45,89\n'),
+        ('| 14\n| —\n| —\n| —\n', '| 14\n| 760{{refn|group=lower-alpha|name=capital pdp}}\n| 0,66\n| —\n'),
+        ('| 128.116\n| 77,23\n', '| 115.259\n| 69,48\n')])
+    t = _tramo(t, '! Total\n! 300', '|}', [
+        ('! 47,25', '! 48,11'), ('! 20,83', '! 21,21'), ('! 135.308\n! 18,76', '! 121.691\n! 17,18'), ('! 9,21', '! 9,37'),
+        ('! 28.463\n! 3,95', '! 29.223\n! 4,13'), ('! 3,51', '! 3,57'), ('! 747.471\n! 62,85', '! 734.614\n! 61,77')])
+    # 3. mapas por departamento
+    t = _sub(t, [('==Resultados del Colegio Electoral==', '=== Resultados por departamento ===\n'
+                  f'[[Archivo:{res.replace("(solo mapa)", "(con leyenda)")}|miniaturadeimagen|centro|550px|Voto a las listas de electores por '
+                  'departamento (división departamental de 1914). Gris claro: territorios nacionales, que no votaban; gris oscuro: sin cifra de '
+                  'electores en las fuentes consultadas; rayado: estimación a partir de los partes de la prensa (San Luis) o solo el signo de la '
+                  "ventaja (Córdoba). Santiago del Estero se pinta con su total provincial. Fuentes: actas de las juntas escrutadoras en los "
+                  "expedientes de la Cámara de Diputados y despachos de ''La Prensa'', ''La Vanguardia'' y otros diarios de abril de 1916.]]\n"
+                  f'<gallery mode="packed" heights=220>\n{gal_map}\n</gallery>\n\n==Resultados del Colegio Electoral==')])
+    # 4. galería de boletas
+    i = t.index('== Galería =='); j = t.index('</gallery>\n', i) + len('</gallery>\n')
+    t = t[:j] + ('\n=== Boletas ===\nBoletas agregadas a las actas de las juntas escrutadoras, conservadas en los expedientes de la '
+                 '[[Cámara de Diputados de la Nación Argentina|Cámara de Diputados]].\n'
+                 f'<gallery mode="packed" heights=200>\n{gal_bol}\n</gallery>\n') + t[j:]
+    (OUT / 'articulo_1916_corregido.wiki').write_text(t, encoding='utf-8')
+    import difflib
+    d = difflib.unified_diff(base.splitlines(True), t.splitlines(True), 'rev. 176409558', 'propuesta')
+    (OUT / 'articulo_1916.diff').write_text(''.join(d), encoding='utf-8')
 
 
 if __name__ == '__main__':
     main()
-    articulo()
+    articulo_corregido(*articulo())

@@ -119,6 +119,7 @@ if Y in (1918,1920):
            'Reserva cronológica: Capital 1920 cita prensa de 1924 para votantes; Jujuy conserva cifras con identidad partidaria pendiente en beige. ')
 if Y==1916:
     NOTE=('Resultado nacional (torta y barras) y totales provinciales: tabla de «Elecciones presidenciales de Argentina de 1916» en la Wikipedia en español, porcentajes sobre votos positivos. '
+          'Corregida en Capital Federal con el acta de proclamación de la Junta Escrutadora (expediente 21-P-1916): el PDP no presentó lista de electores (los 13.617 votos que la tabla le da son de Carlos Ibarguren, candidato a diputado) y el Partido Socialista Argentino tuvo 760; De la Torre queda con 121.691 votos y los positivos con 708.358. '
           'Hay 321 unidades con votos de electores de época. En Capital Federal, circunscripciones 1 a 14 (La Prensa, 12 de abril de 1916, p. 11; confirmada ausencia de lista PDP en electores por La Nación, 16 de abril, p. 11) y 15 a 20 (La Vanguardia, 13 y 14 de abril, p. 2); '
           'Buenos Aires por partido (La Vanguardia, 21 de abril de 1922, p. 4, cuadro retrospectivo; Salto corregido con La Nación, 13 de abril de 1916, p. 10); '
           'Tucumán entera, Mendoza entera (acta 31-P-1916), La Rioja entera (actas 9-D-1916, con empate rayado en San Blas de los Sauces), Santa Fe entera (19/19, incl. General Obligado directo en La Prensa 13-abr y Las Colonias directo en La Nación 13-abr), '
