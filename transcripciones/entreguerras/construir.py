@@ -9,9 +9,13 @@ import numpy as np, shapely
 from shapely.ops import unary_union
 import geom
 from names import norm
-from atlas_datos import prepare
 from datos import NATIONAL
-Y=int(sys.argv[1]);assert Y in (1918,1920,1926,1936,1937,1940)
+ARG=sys.argv[1]
+# «1916p»: electores de presidente del 2 de abril de 1916 (mapas/mapa1916); la clave 1916 de wikitop es la legislativa
+Y=1916 if ARG=='1916p' else int(ARG);assert Y in (1916,1918,1920,1926,1936,1937,1940)
+WK='1916p' if Y==1916 else Y
+if Y==1916:from atlas_datos_1916p import prepare
+else:from atlas_datos import prepare
 HERE=str(ROOT/'mapas'/f'mapa{Y}');Path(HERE).mkdir(exist_ok=True)
 TEMPLATE_SRC=str(ROOT/'.claude/skills/mapa-electoral-wikipedia-1999/assets/template.html')
 # ---------------------------------------------------------------- proyeccion
@@ -94,8 +98,8 @@ for k in ('KEY','CAND','BLOCS','GREY_T','GREY_N','KEYS','unit_rec','unit_an','pr
     globals()[k]=ctx[k]
 an_of=lambda t:t
 import wikitop
-cands,slices,partp,NAT_MET=wikitop.national(Y)
-NOTE=(wikitop.note(Y)+
+cands,slices,partp,NAT_MET=wikitop.national(WK)
+NOTE=(wikitop.note(WK)+
       ' Fuente local: Cantón (1968), t. II, varones solamente. Geometría de 1914, como los atlas publicados de 1922/1928; '
       'correspondencias nominales y unidades compartidas documentadas. Sin imputación de votos. ')
 if Y==1936:
@@ -113,6 +117,16 @@ if Y in (1918,1920):
     NOTE+='Cobertura parcial de las tablas publicadas; sin completar con votos provinciales. '
     NOTE+=('Reserva cronológica: Capital y Santa Fe 1918 citan prensa de 1922 para partidos; se conserva el año del encabezado del libro. ' if Y==1918 else
            'Reserva cronológica: Capital 1920 cita prensa de 1924 para votantes; Jujuy conserva cifras con identidad partidaria pendiente en beige. ')
+if Y==1916:
+    NOTE=('Resultado nacional (torta y barras) y totales provinciales: tabla de «Elecciones presidenciales de Argentina de 1916» en la Wikipedia en español, porcentajes sobre votos positivos. '
+          'Hay 321 unidades con votos de electores de época. En Capital Federal, circunscripciones 1 a 14 (La Prensa, 12 de abril de 1916, p. 11; confirmada ausencia de lista PDP en electores por La Nación, 16 de abril, p. 11) y 15 a 20 (La Vanguardia, 13 y 14 de abril, p. 2); '
+          'Buenos Aires por partido (La Vanguardia, 21 de abril de 1922, p. 4, cuadro retrospectivo; Salto corregido con La Nación, 13 de abril de 1916, p. 10); '
+          'Tucumán entera, Mendoza entera (acta 31-P-1916), La Rioja entera (actas 9-D-1916, con empate rayado en San Blas de los Sauces), Santa Fe entera (19/19, incl. General Obligado directo en La Prensa 13-abr y Las Colonias directo en La Nación 13-abr), '
+          'Corrientes entera (24/24, incl. San Cosme y Empedrado electores en La Prensa 6-abr), Entre Ríos entera (14/14, cuadro de La Prensa 14-abr p. 12 con cotejo de La Nación 8–11 abr y mesas complementarias del 16-abr), Catamarca entera (15/15), Jujuy entera (14/14), '
+          'Córdoba (23/25), San Juan (13/20, incl. Calingasta y Jáchal [13/17 mesas] derivados provisionales) y San Luis (4/8, incl. Belgrano derivado y parciales de Pringles y General Pedernera), leídos a ojo en despachos de La Prensa, La Nación, La Época, La Vanguardia, Diario Santa Fe y La Reacción (Rosario), con dígitos tapados por el pliegue reconstruidos por coherencia con los diputados del mismo despacho. '
+          'En Salta, 38 colegios agrupados en 21 departamentos según el acta 41-P-1916, con un candidato a elector por lista y la complementaria de Rivadavia. Santiago del Estero se pinta entero por el resultado provincial. Capital conserva 23 mesas urbanas en la ficha. '
+          'Seis rayados por estimaciones en San Luis y Córdoba. Siete departamentos de San Juan siguen en gris. '
+          'Participación: inscriptos y votantes del comicio (CD y Cantón). Geometría de 1914. ')
 NOTE+='La suma territorial puede diferir del resultado nacional de Wikipedia; se conservan las discrepancias del original.'
 def fmt_n(v):return f'{int(v):,}'.replace(',','.')
 def fmt_p(v):return ('%.1f'%v).replace('.',',')
@@ -161,8 +175,8 @@ def mode_choropleth(fn, base, edges, title):
 MODES=[dict(id='gan',tile='GANÓ',note=NOTE,units=[unit_rec[i] for i in range(len(U))],prov=prov_rec,
             national=dict(cands=cands,slices=slices,partp=partp,metrics=NAT_MET),legend=dict(keys=KEYS))]
 for b in BLOCS:
-    un,pv,lg=mode_choropleth(lambda a,b=b:100*a['bloc'].get(b,0)/a['D'],CAND[b]['base'],list(range(0,70,10)),'% '+CAND[b]['n'])
-    MODES.append(dict(id=b.lower(),tile=b if b in ('UCR','CON','ANT') else '',note=NOTE,units=un,prov=pv,
+    un,pv,lg=mode_choropleth(lambda a,b=b:None if b in a.get('sin_cifra',()) else 100*a['bloc'].get(b,0)/a['D'],CAND[b]['base'],list(range(0,70,10)),'% '+CAND[b]['n'])
+    MODES.append(dict(id=b.lower(),tile=b if b in (('UCR','CON','PDP') if Y==1916 else ('UCR','CON','ANT')) else '',note=NOTE,units=un,prov=pv,
                       national=dict(cands=cands,slices=slices,partp=partp,metrics=NAT_MET),legend=lg))
 un,pv,lg=mode_choropleth(lambda a:100*a['vot']/a['ins'] if a['vot'] and a['ins'] else None,
                          '#2a6f97',[0,40,50,60,70,80,90],'Participación (votantes / inscriptos)')
@@ -208,7 +222,8 @@ caba_b = bbox_of(cap_idx)
 cx, cy = (caba_b[0] + caba_b[2]) / 2, (caba_b[1] + caba_b[3]) / 2
 gba_w = 62.0
 import insets99    # los recuadros que faltaban (Gran San Juan, Gran Mendoza, Resistencia + Corrientes y Antártida), como en Wikipedia 1999
-X99 = insets99.build(U, G_raw, window, bbox_of, style95=True, antarctic=False, sj_names={"Capital", "Santa Lucia", "Chimbas", "Rivadavia", "Pocito", "Albardon", "Trinidad", "Concepcion", "Desamparados", "Zonda", "Rawson"}, chaco_names={"Resistencia"})
+SJN={"Capital", "Santa Lucia", "Chimbas", "Rivadavia", "Pocito", "Albardon", "Trinidad", "Concepcion", "Desamparados", "Zonda", "Rawson"}
+X99 = insets99.build(U, G_raw, window, bbox_of, style95=True, antarctic=False, sj_names=SJN, chaco_names={"Resistencia"})
 body.append(X99["ant_body"])
 INSETS = [
     dict(id="tuc", label="Tucumán", f=[450, 300, 200, 185], win=window(bbox_of(tuc), 200 / 185), show=["d", "pb"], sd=2.6, sp=3.4),
@@ -236,14 +251,19 @@ pv.append("</g>")
 # dataset ----------------------------------------------------------------
 ds = dict(
     slug=f"elecciones_{Y}", locale="es-AR", country="Argentina",
-    title=("Elecciones presidenciales de Argentina de" if Y==1937 else "Elecciones legislativas de Argentina de"), year=str(Y),
+    title=("Elecciones presidenciales de Argentina de" if Y in (1916,1937) else "Elecciones legislativas de Argentina de"), year=str(Y),
     labels=dict(pie1="Proporción sobre votos positivos"),
     exterior=False, candidates=CAND,
-    sets={"1": dict(label=str(Y), subtitle=("Actas HCDN · deptos. de 1914" if Y==1936 else "Cantón · deptos. de 1914"))},
+    sets={"1": dict(label=str(Y), subtitle=("Actas HCDN · deptos. de 1914" if Y==1936 else "Actas, prensa y estimaciones" if Y==1916 else "Cantón · deptos. de 1914"))},
     modes=MODES, insets=INSETS,
     territories=[dict(n=disp.get(i, u["name"]), p=u["prov"], k=u["kind"]) for i, u in enumerate(U)],
 )
-if ctx['SOLID']: ds['solid']=sorted(ctx['SOLID'])   # 1936: provincias pintadas con su total
+if ctx['SOLID']: ds['solid']=sorted(ctx['SOLID'])
+if ctx.get('SOLIDX'): ds['solidExcept']=ctx['SOLIDX']   # 1916p: unidades con dato propio dentro de una provincia sólida   # 1936: provincias pintadas con su total
+if Y==1916:
+    sys.path.insert(0,str(ROOT/'transcripciones/1916presi/estimaciones_partes'))
+    from integrar import integrar
+    estimaciones=integrar(ds,ctx['PATTERNS'])
 json.dump(ds, open(os.path.join(HERE, f"dataset_{Y}.json"), "w", encoding="utf8"), ensure_ascii=False)
 
 # template ---------------------------------------------------------------
@@ -265,7 +285,7 @@ sub("#frontiers,.pb,.out,.out2,.antf,.antg,.mal{pointer-events:none}", "#frontie
 i0 = tpl.index("const INSETS=["); i1 = tpl.index("];", i0) + 2
 tpl = tpl[:i0] + "const INSETS=DATA.insets||[];" + tpl[i1:]
 sub('<defs><clipPath id="mapclip"><path clip-rule="evenodd" d="M570 100h840v1540h-840z M570 300h80v185h-80z M570 545h79v159h-79z M1247 785h163v320h-163z M1247 1166h163v452h-163z M985 1200h200v320h-200z"/></clipPath></defs>',
-    '<defs><clipPath id="mapclip"><path id="clippath" clip-rule="evenodd" d="M570 100h840v1540h-840z"/></clipPath></defs>')
+    '<defs><clipPath id="mapclip"><path id="clippath" clip-rule="evenodd" d="M570 100h840v1540h-840z"/></clipPath>'+''.join(ctx.get('PATTERNS',{}).values())+'</defs>')
 sub("function drawInsets(){", """function clipHoles(){
   const R=[570,100,1410,1640];let d="M570 100h840v1540h-840z";
   for(const I of INSETS){if(I.noclip)continue;const [x,y,w,h]=I.f;const x0=Math.max(x,R[0]),y0=Math.max(y,R[1]),x1=Math.min(x+w,R[2]),y1=Math.min(y+h,R[3]);
@@ -329,6 +349,24 @@ tpl = re.sub(r'function tilesNow\(\)\{.*?\n\}', '''function tilesNow(){
 if Y in (1918,1920):
     # Cinco ganadores necesitan espacio bajo el mini provincial, sin achicar las barras históricas.
     tpl=tpl.replace('Y0=N.cands.length>8?980:MANY?1024:1266','Y0=N.cands.length>8?980:MANY?1024:1164')
+if Y==1916:
+    tpl=tpl.replace('Y0=N.cands.length>8?980:MANY?1024:1266','Y0=N.cands.length>8?980:MANY?1024:1170')  # cuatro claves bajo las barras: si no, la del rayado cae fuera del póster (alto 1649)
+    tpl=tpl.replace('=>USED(k)', '=>k==="url(#est526576)"||USED(k)')
+    # PD y Concentración centrados en el eje de la parte visible de la bandera UCR (pedido del usuario, 14-dic-2026):
+    # la bandera desborda el marco y se recorta a la izquierda, así que su centro visible queda corrido a la derecha
+    # del centro de los demás logos. Los logos con C.eje toman ese centro; UCR, PS y siglas quedan como estaban.
+    tpl,nlogo=re.subn(r'x:4\+\(h\*1\.2-iw\)/2,', 'x:C.eje?Math.min(110,4+h*0.6+h*1.2*(850/510)/2)/2-iw/2:4+(h*1.2-iw)/2,', tpl, count=1)
+    assert nlogo==1
+    tpl=tpl.replace('esc(R.sub)', 'esc(R.sub)+(r.estimacion?" · "+esc(r.estimacion):"")')
+    tpl=tpl.replace('esc(R.sub)', 'esc(R.sub)+(r.parcial?" · Escrutinio parcial":r.nominal?" · Votos por candidato a elector":"")')
+    tpl=tpl.replace('<span>Gana <b>', '<span>${r.parcial?"Lidera el parcial":"Gana"} <b>')
+    # Al fijar una ficha, retirar la vista previa antes de calcular su posición.
+    tpl=tpl.replace('function renderCard(pos){', 'function renderCard(pos){tip.style.display="none";')
+    tpl=tpl.replace('if(!t||!t.closest("#mainwrap"))', 'if(!t||!t.closest("#mainwrap")||(!card.hidden&&SEL?.type==="unit"&&+t.dataset.i===SEL.i))')
+    # Dar prioridad al alcance del acta local y dejar disponible la documentación nacional.
+    tpl=tpl.replace('const note=[r.note,M.note].filter(Boolean).join(" · ");', 'const note=r.note;')
+    tpl=tpl.replace('}else if(r.note)h+=', '''  if(M.note)h+='<details class="c-note"><summary style="cursor:pointer">Fuentes y cobertura del atlas</summary>'+esc(M.note)+'</details>';
+  }else if(r.note)h+=''')
     # La descarga conserva las reservas del registro y avisa cuando una fila se comparte.
     tpl=tpl.replace('"pct_ganador"];codes.forEach', '"pct_ganador","fuente_y_reservas"];codes.forEach')
     tpl=tpl.replace('u.q!=null?u.q:""];', 'u.q!=null?u.q:"",u.note||""];')
@@ -348,5 +386,6 @@ control=dict(anio=Y,unidades_geometricas=len(U),unidades_con_votos=len(unit_an),
 if Y in (1918,1920):
     control['poligonos_con_cifras_publicadas']=sum(bool(r.get('lines')) for r in unit_rec.values())
     control['poligonos_con_identidad_pendiente']=[dict(prov=U[i]['prov'],unidad=U[i]['name']) for i,r in unit_rec.items() if r.get('lines') and i not in unit_an]
+if Y==1916: control['unidades_adicionales_estimacion_o_indicio']=len(estimaciones)
 Path(HERE,'CONTROL_ATLAS.json').write_text(json.dumps(control,ensure_ascii=False,indent=2),encoding='utf-8')
 print(json.dumps(control,ensure_ascii=False),flush=True)

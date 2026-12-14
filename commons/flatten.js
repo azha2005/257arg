@@ -33,6 +33,11 @@
           let s = T.n + " (" + T.p + ")";
           if (u && u.lines) s += u.lines.map(l => "\n" + (DATA.candidates[l[0]] ? DATA.candidates[l[0]].n : l[0]) + ": " + l[1] + " (" + String(l[2]).replace(".", ",") + " %)").join("");
           if (u && u.metrics) s += u.metrics.filter(m => m[0] !== "Inscriptos" && m[0] !== "Votantes").map(m => "\n" + m[0] + ": " + m[1]).join("");
+          // reservas que el atlas muestra en la ficha (1916p): estimación, escrutinio parcial, provincia pintada con su total
+          const sol = (DATA.solid || []).includes(T.p) && !(DATA.solidExcept || []).includes(i);
+          if (u && u.estimacion) s += "\n" + (u.note || u.estimacion);
+          else if (u && u.parcial) s += "\nEscrutinio parcial";
+          if (sol) s += "\nSin dato departamental: se pinta con el resultado de la provincia";
           set("data-title", s);
         } catch (e) { /* sin titulo si el dataset no trae esos campos */ }
         set("fill", cs.fill); set("stroke", cs.stroke);

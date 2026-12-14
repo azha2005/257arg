@@ -1,0 +1,38 @@
+﻿provincia,zona,tipo,fin,inicio,descontar,UCR,CON,PDP,PS
+Córdoba,Cruz del Eje,residuo,CB6,,Capital + Calamuchita + Colón + Ischilin + Minas + General Roca + Juárez Célman,2113,,303,
+Córdoba,Río Seco,residuo,CB7,CB6,Punilla + Pocho + Marcos Juárez + Río Cuarto + Río Primero + Río Segundo,304,,66,
+Córdoba,Cruz del Eje,variante Juárez Célman 524,CB6,,Capital + Calamuchita + Colón + Ischilin + Minas + General Roca + Juárez Célman,2113,,503,
+Córdoba,Cruz del Eje,variante Juárez Célman 824,CB6,,Capital + Calamuchita + Colón + Ischilin + Minas + General Roca + Juárez Célman,2113,,203,
+Córdoba,Cruz del Eje y Río Seco,cierre alternativo,CBfin,,Capital + Calamuchita + Colón + Ischilin + Minas + Punilla + Pocho + Marcos Juárez + Río Cuarto + Río Primero + Río Segundo + San Alberto + San Javier + San Justo + Santa María + Sobremonte + General San Martín + Tercero Arriba + Totoral + Tulumba + Unión + General Roca + Juárez Célman,2540,,255,
+Córdoba,Tras Río IV si solo quedaban los tres Ríos,control,CB7,CB7LV,Río Primero + Río Segundo,,,-577,
+San Luis,Chacabuco después de Renca,parcial condicional,SLdol,SLrencaCuadro,,100,327,322,
+San Luis,Chacabuco después de Renca,parcial condicional,SLtarde,SLrencaCuadro,,110,325,315,
+San Luis,Chacabuco después de Renca,parcial condicional,SLdol,SLrenca,,100,327,522,
+San Luis,Chacabuco después de Renca,parcial condicional,SLtarde,SLrenca,,110,325,515,
+San Luis,Chacabuco y San Martín,mixto,SLnoche,SLdol,,72,536,608,
+San Luis,San Martín y Junín,mixto,SLmerlo,SLnoche,,222,612,644,
+San Luis,Junín y Ayacucho,mixto,SLsal,SLmerlo,,218,491,351,
+San Luis,San Martín y Junín,mixto,SLmerloAlt,SLnoche,,222,632,644,
+San Luis,Junín y Ayacucho,mixto,SLsal,SLmerloAlt,,218,471,351,
+San Luis,Ayacucho después de Salinas,parcial,SL6,SLsal,,208,417,396,
+San Luis,Ayacucho después de Salinas,parcial,SL6LN,SLsal,,208,419,404,
+San Luis,Ayacucho después de Salinas,control,SL7,SLsal,,208,419,398,
+San Luis,Belgrano,control,SLfin,SL6,,187,522,436,
+San Luis,Belgrano,control,SLfin,SL6LN,,187,520,428,
+San Juan,Santa Lucía pendiente y 9 de Julio,mixto,SJ9,SJ5,,181,209,,15
+San Juan,Santa Lucía pendiente y 9 de Julio,mixto,SJ9,SJ5alt,,181,203,,15
+San Juan,"25 de Mayo, Angaco Sud y Albardón",mixto,SJsur,SJcau,,967,1077,,
+San Juan,"25 de Mayo, Angaco Sud y Albardón",mixto,SJsurAlt,SJcau,,987,1087,,
+San Juan,"25 de Mayo, Angaco Sud y Albardón",mixto,SJsurLN,SJcauLN,,940,1027,,0
+San Juan,Angaco Norte contradice las crónicas,control,SJnor,SJsur,,374,427,,
+San Juan,Angaco Norte contradice las crónicas,control,SJnor,SJsurAlt,,354,417,,
+San Juan,"Jáchal restante, Rodeo y Valle Fértil",mixto,SJvf,SJ13,,546,530,,
+San Juan,"Jáchal restante, Rodeo y Valle Fértil",mixto,SJvfLN,SJ13,,546,749,,
+Santiago del Estero,"Aguirre, Atamisqui y posible diferencia de Capital",mixto,SEmixto,SE23,,864,946,113,
+Santiago del Estero,Incompatibilidad socialista,control,SE26,SE23,,864,946,113,-5
+Santiago del Estero,Santiago del Estero,mixto,SE68,SE26,,1619,2341,42,19
+Santiago del Estero,Santiago del Estero,mixto,SE97,SE68,,1926,2394,65,54
+Santiago del Estero,Santiago del Estero,mixto,SE155,SE97,,3226,4157,333,20
+Santiago del Estero,Santiago del Estero,mixto,SEpre,SE155,,4492,3300,363,36
+Santiago del Estero,Santiago del Estero,complementarias,SEpos,SEpre,,1175,1133,,
+Santiago del Estero,Santiago del Estero,rectificación,SEfin,SEpos,,2,1,,

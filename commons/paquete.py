@@ -154,6 +154,8 @@ def build_variant(tmp, mode, variant, title, desc, name_out, fprefix=""):
         for a in ("fill", "stroke"):
             v = e.get(a)
             if v:
+                # Chrome devuelve url("#id") con comillas: sin normalizar, el rayado no cuenta como referencia, su <pattern> pierde el id y sale blanco
+                v = re.sub(r"""url\(\s*["']?#([^)"']+)["']?\s*\)""", r"url(#\1)", v)
                 h, al = B1928.to_hex(v); e.set(a, h)
                 if al is not None:
                     k = a + "-opacity"; e.set(k, "%g" % (float(e.get(k, 1)) * al))
@@ -195,13 +197,14 @@ def wikitext(year, cfg, mode, kind, names, cats, logos_ok, logos_missing, files)
     what, _ = names[mode]
     geom = GEOM_SHORT[cfg["geom"]]
     var = "solo varones; " if cfg["varones"] else ""
-    ant = ("" if cfg["antartida"] else " No lleva recuadro de la Antártida: en %s no había sector antártico reclamado ni voto allí." % year)
+    ant = ("" if cfg["antartida"] else " No lleva recuadro de la Antártida: en %s no había sector antártico reclamado ni voto allí." % cfg.get("year", year))
     base_rec = [r for r in ("Tucumán", "Gran San Juan", "Gran Mendoza", "Resistencia + Corrientes capital", "Área Metropolitana de Buenos Aires") if r not in cfg.get("inset_omit", [])]
     rec = ", ".join(base_rec) + "%s y Capital Federal (%s)" % (", Antártida Argentina" if cfg["antartida"] else "",cfg.get('capital_division','por circunscripción'))
     sol = (" %s: %s." % cfg["solido"]) if cfg.get("solido") else ""
     es = ("Resultados por departamento de las %s del %s de Argentina (%s%s): %s. Los bloques siguen la tabla del artículo de la Wikipedia en español. "
-          "Beige: resultados pendientes o sin desagregar; gris: territorios sin voto. La versión con leyenda lo aclara.%s Recuadros: %s.%s") % (
-        cfg["tipo"], cfg["fecha"], var, geom, what, sol, rec, ant)
+          "%s%s Recuadros: %s.%s") % (
+        cfg["tipo"], cfg["fecha"], var, geom, what,
+        cfg.get("nota_colores", "Beige: resultados pendientes o sin desagregar; gris: territorios sin voto. La versión con leyenda lo aclara."), sol, rec, ant)
     MES = {"enero": "January", "febrero": "February", "marzo": "March", "abril": "April", "mayo": "May", "junio": "June", "julio": "July", "agosto": "August",
            "septiembre": "September", "octubre": "October", "noviembre": "November", "diciembre": "December"}
     TIPO = {"elecciones presidenciales": "presidential election", "elecciones legislativas (diputados nacionales)": "legislative election (national deputies)",
@@ -235,6 +238,9 @@ def wikitext(year, cfg, mode, kind, names, cats, logos_ok, logos_missing, files)
             if attr['title'] in logos_ok:
                 author=_html.unescape(re.sub(r'<[^>]+>','',attr['author'])).replace('|','&#124;')
                 src.append('* Atribución del emblema [[:File:%s|%s]]: %s; licencia %s.' % (attr['title'],attr['title'],author,attr['license']))
+    if kind != "mapa":
+        for x in cfg.get("emblemas_propios", []):   # emblemas redibujados por el proyecto desde una fuente de dominio público
+            src.append("* " + x)
     if kind in ("leyenda", "png") and cfg.get("logos_sin_licencia"):
         src.append("* Emblemas sin licencia libre verificada, usados solo para identificar a cada partido en la leyenda: " + "; ".join(cfg["logos_sin_licencia"]) + ".")
     src.append("* Elaborado con código propio y asistido por herramientas de IA; los mapas no son imágenes generadas por IA.")
@@ -245,7 +251,7 @@ def wikitext(year, cfg, mode, kind, names, cats, logos_ok, logos_missing, files)
     return ("=={{int:filedesc}}==\n{{Information\n|description={{es|1=%s}}\n{{en|1=%s}}\n|date=%s\n|source={{own}}<br/>\n%s\n"
             "|author=[[User:ItsAHardLife|ItsAHardLife]]\n|permission=\n|other versions=%s\n}}\n\n=={{int:license-header}}==\n{{self|%s}}\n"
             "{{Cc-by-2.5-ar}} <!-- base cartográfica de Rodríguez (CONICET), ver |source= -->\n\n%s\n") % (
-        es, en, DATE, "\n".join(src), others, license_name, "\n".join("[[Category:%s]]" % c for c in cats + (["SVG maps of Argentina"] if not kind.startswith("png") else [])))
+        es, en, cfg.get("fecha_archivo", DATE), "\n".join(src), others, license_name, "\n".join("[[Category:%s]]" % c for c in cats + (["SVG maps of Argentina"] if not kind.startswith("png") else [])))
 
 
 # ------------------------------------------------------------------ 4) LEEME por carpeta
@@ -271,7 +277,7 @@ def leeme(year, cfg, names, files, cats_missing, logos_missing, hold_all, hold_l
     logo_license_note=(' Las versiones con logos ShareAlike llevan `{{self|cc-by-sa-4.0}}`; las variantes que omiten esos emblemas conservan CC BY 4.0.' if cfg.get('map_license')=='cc-by-sa-4.0' else '')
     return f"""# Paquete {year} para Commons — {cfg['article']}
 
-Estado al {DATE}. Todo **sin subir**. Instrucciones del procedimiento: [`../INSTRUCCIONES_GENERICAS.md`](../INSTRUCCIONES_GENERICAS.md). Usuario de Commons: `ItsAHardLife`.
+Estado al {cfg.get("fecha_archivo", DATE)}. Todo **sin subir**. Instrucciones del procedimiento: [`../INSTRUCCIONES_GENERICAS.md`](../INSTRUCCIONES_GENERICAS.md). Usuario de Commons: `ItsAHardLife`.
 
 ## Qué hay en `subir/`
 Por cada modo del atlas, tres versiones (cada archivo con su wikitext `<archivo>.txt`): `(solo mapa).svg` (sin texto ni leyenda, como el mapa por departamento de 2019 de es.wikipedia; cada unidad con `<title>`), `(con leyenda).svg` (el cartel completo, texto a trazados) y `.png` (el cartel del atlas, transparente).
@@ -333,7 +339,7 @@ def run(year, solo_textos=False):
             "%s Argentine presidential election" % calendar_year, "%s election maps" % calendar_year, "Maps of Argentina by department"] + cfg["cats_extra"]
     ex = exist(["Category:" + c for c in cand] + ["File:" + l for l in cfg["logos"]])
     cats = [c for c in cand if "Category:" + c in ex]
-    cats_missing = [c for c in cand if "Category:" + c not in ex and not c.startswith(year + " Argentine")]
+    cats_missing = [c for c in cand if "Category:" + c not in ex and not c.startswith(str(calendar_year) + " Argentine")]
     logos_ok = [l for l in cfg["logos"] if "File:" + l in ex]
     logos_missing = [l for l in cfg["logos"] if "File:" + l not in ex]
     if cfg.get("sin_logo") and not solo_textos:
