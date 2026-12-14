@@ -42,15 +42,17 @@ Desde el 11-oct-2026 el atlas sigue la tabla y el infobox de «Elecciones legisl
 
 | Bloque | Color | Emblema | Listas que suma |
 |---|---|---|---|
-| Unión Cívica Radical | #E10019 | Escudo de la UCR | UCR y radicales situacionistas (Comité Nacional) |
-| Concentración Conservadora | #30D5C8 | sigla CC | Concentración, conservadores, demócratas (Córdoba, San Luis), Autonomista de Corrientes, provincialistas, Unión Popular, Unión Provincial |
-| Demócrata Progresista | #005C9E | Escudo del PDP | PDP (y «Demócrata» de Santa Fe) |
+| Unión Cívica Radical | #E10019 | bandera radical antigua (blanca y roja) | UCR y radicales situacionistas (Comité Nacional) |
+| Concentración Conservadora | #30D5C8 | bandera de la boleta de Concentración Cívica de San Juan (1916), franjas en celeste | Concentración, conservadores, demócratas (Córdoba, San Luis), Autonomista de Corrientes, provincialistas, Unión Popular, Unión Provincial |
+| Demócrata Progresista | #005C9E | «P. D.» de la boleta del Partido Demócrata de Córdoba (1919), en blanco | PDP (y «Demócrata» de Santa Fe) |
 | Partido Socialista | #FF9900 | Emblema del PS | Socialistas |
 | Partido Socialista Argentino | #FF6700 | sigla PSA | Capital |
 | UCR Disidente | #A52A2A | sigla UCRD | Santa Fe |
-| Concentración Cívica | #35AAE0 | Pacto Autonomista Liberal | Liberales de Corrientes (16.837; Wikipedia, 17.910) |
+| Concentración Cívica | #35AAE0 | sigla CCi | Liberales de Corrientes (16.837; Wikipedia, 17.910) |
 
-**Aviso de anacronismo.** La versión anterior evitaba los emblemas posteriores a 1916 (una bandera blanca y roja para la UCR, campo rojo con la sigla para el PS). Ahora se usan los de Wikipedia. El escudo de la UCR tiene su primer uso documentado en 1931, y el logo del Pacto Autonomista-Liberal es moderno.
+**Logos de las boletas (14-dic-2026, pedido del usuario).** Los mismos del atlas presidencial: la bandera de la boleta de Concentración Cívica de San Juan (expediente 19-P-1916, p. 40) para la Concentración Conservadora y el «P. D.» de la boleta del Partido Demócrata de Córdoba de 1919 (167-OV-1919) para el PDP, vectorizados con `transcripciones/1916presi/boletas/hacer_logos.py`. Van centrados bajo la parte visible de la bandera UCR, igual que el PS (`eje=True`). El «P. D.» es de 1919, posterior a la elección. Si el nombre no entra junto al logo, se comprime.
+
+**Aviso de anacronismo (versión anterior).** La versión anterior evitaba los emblemas posteriores a 1916 (una bandera blanca y roja para la UCR, campo rojo con la sigla para el PS). Ahora se usan los de Wikipedia. El escudo de la UCR tiene su primer uso documentado en 1931, y el logo del Pacto Autonomista-Liberal es moderno.
 
 ## Resultado nacional (topline)
 La torta, las barras y las métricas nacionales salen de la tabla de resultados del artículo de Wikipedia, cargada en `../wikitop.py`, para que el atlas diga lo mismo que el artículo. Los porcentajes de esa tabla son sobre votos positivos (válidos).
@@ -89,4 +91,4 @@ Tres departamentos tienen en Cantón solo los inscriptos (o ni eso). Lupu–Stok
   - Lamadrid: 90–112 y 60–43.
 - **Inscriptos:** en las dos riojanas Cantón los tiene ilegibles. En La Rioja tampoco hay votantes impresos para estimarlos, así que la tarjeta no da participación.
 - El expediente está en la Wayback Machine: `web.archive.org/web/20220502022911/https://apym.hcdn.gob.ar/uploads/expedientes/pdf/9-d-1916.pdf` (142 MB, 190 pp.). La HCDN ya no lo sirve.
-- **Pendiente:** en La Rioja el cuadro departamental de Cantón queda lejos del total que la Junta proclamó y que cita Wikipedia. Aun con estos dos departamentos, faltan 900 votos radicales y 2.333 conservadores (UCR 4.561 y provincialistas 4.409, contra 5.461 y 6.742), así que el cuadro está incompleto en general, no solo en estos dos departamentos. El acta del expediente trae todas las mesas de la provincia y permitiría rehacer La Rioja entera.
+- **La Rioja entera desde el acta (14-dic-2026, pedido del usuario):** los 18 departamentos salen ahora del acta de la Junta Escrutadora del expediente 9-D-1916, mesa por mesa (`transcripciones/1916presi/larioja_9D_mesas.csv`, la misma transcripción del atlas presidencial; primer candidato de cada lista, mesa 13 de Capital anulada). Suman UCR 5.461 y provincialistas 6.741, contra 5.461 y 6.742 del total proclamado que cita la Wikipedia. El cuadro de Cantón daba 4.561 y 4.409 y traía cifras imposibles (Sanagasta 21 provincialistas, el acta 215); su cifra queda en la ficha de cada departamento. Sin votantes por mesa en la transcripción: La Rioja no tiene participación.

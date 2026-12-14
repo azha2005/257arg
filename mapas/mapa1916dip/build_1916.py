@@ -7,7 +7,7 @@ Datos     : ../1916dip (Canton 1968 t. II transcripto + expediente de Salta 58-D
 Geometria : Departamentos_1914 (cache units_raw.pkl).  Nombres: Cacopardo (1967), Cuadro 1.
 """
 import os as _os, sys as _sys; _sys.path[:0] = [_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "comun")]  # módulos compartidos (reorganización: ver README)
-import sys, os, re, json, math, pickle
+import sys, os, re, json, math, pickle, csv
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, shapely
 from shapely.ops import unary_union
@@ -280,6 +280,35 @@ for k, (P, vot, why) in PRENSA.items():
             r["recon"] = [x for x in r["recon"] if not x.startswith("Inscriptos")]
             if r["ins"] is not None: r["recon"].append("Inscriptos ≈ %s (estimado)" % fmt_i(r["ins"]))
 
+# ---- La Rioja entera desde el acta de la Junta Escrutadora (exp. 9-D-1916), mesa por mesa (14-dic-2026, pedido del usuario).
+# El cuadro de Cantón queda lejos del total proclamado (faltaban 900 radicales y 2.333 provincialistas) y trae cifras imposibles
+# (Sanagasta 21 provincialistas contra 215 del acta). Se toma el primer candidato de cada lista, como en el resto del atlas.
+# Transcripción: transcripciones/1916presi/larioja_9D_mesas.csv (la misma del atlas presidencial).
+LR_ALIAS = {"Juarez Celman": "Gobernador Gordillo", "General La Madrid": "General Lamadrid"}
+_lr_keys = {norm(n): n for (p, n) in canton if p == "La Rioja"}
+_lr = {}
+for m in csv.DictReader(open(os.path.join(HERE, "..", "../transcripciones/1916presi/larioja_9D_mesas.csv"), encoding="utf-8")):
+    if not m["diputados_radicales"] and not m["diputados_conservadores"]:
+        continue   # mesa anulada (Capital 13)
+    col = LR_ALIAS.get(m["colegio"], m["colegio"])
+    d = _lr.setdefault(_lr_keys[norm(col)], dict(UCR=0, PRV=0, mesas=0, pags=set()))
+    d["UCR"] += int(m["diputados_radicales"].split("/")[0] or 0)
+    d["PRV"] += int(m["diputados_conservadores"].split("/")[0] or 0)
+    d["mesas"] += 1
+    if m["pagina_pdf"]: d["pags"].add(int(m["pagina_pdf"]))
+for n, d in _lr.items():
+    r = canton[("La Rioja", n)]
+    viejo = ", ".join("%s %s" % ({"UCR": "UCR", "PRV": "provincialistas"}.get(c, c), fmt_i(x[0])) for c, x in r["P"].items()) if r["P"] and not r.get("prensa") else None
+    r["P"] = {"UCR": [float(d["UCR"]), None], "PRV": [float(d["PRV"]), None]}
+    r["flags"].discard("sin_datos"); r["flags"].discard("celda_perdida")
+    r["recon"] = [x for x in r["recon"] if x.startswith("Inscriptos")]
+    pg = sorted(d["pags"])
+    r["prensa"] = ("Votos del acta de la Junta Escrutadora Nacional de La Rioja (Cámara de Diputados, expediente 9-D-1916%s), %d mesa%s: primer candidato de cada lista. "
+                   % ((", pp. PDF %d-%d" % (pg[0], pg[-1])) if pg else "", d["mesas"], "s" if d["mesas"] > 1 else "")
+                   + ("Cantón traía %s." % viejo if viejo else ""))
+    if r.get("vot") is not None and r["vot"] < d["UCR"] + d["PRV"]:
+        r["vot"] = None
+
 unit_src, unmapped = {}, []
 for (prov, n), r in canton.items():
     if prov == "Capital Federal":
@@ -359,8 +388,12 @@ def _logo(fn, ar):
 
 CAND["UCR"].update(_logo("Bandera_UCR_bicolor.svg", 850 / 510))   # bandera radical antigua (blanca y roja); el escudo es de 1931
 # Concentración Cívica (Corrientes): sin logo de época (el del Pacto Autonomista-Liberal es posterior): lleva sigla
-CAND["PDP"].update(_logo("Escudo_del_PDP.svg", 1.0))
-CAND["SOC"].update(_logo("Emblema_del_Partido_Socialista_Argentino.svg", 1.0))
+# Logos de las boletas de los expedientes HCDN (14-dic-2026, pedido del usuario, igual que el atlas presidencial):
+# bandera de Concentración Cívica (San Juan, 1916) con el rayado en celeste y «P. D.» del Partido Demócrata de Córdoba (1919) en blanco.
+# eje = centrados bajo la parte visible de la bandera UCR; bl = alto del logo sobre el alto de la barra.
+CAND["CON"].update(_logo("Boleta_Concentracion_Civica_San_Juan_1916_color.svg", 686 / 610), bl=0.92, eje=True)
+CAND["PDP"].update(_logo("Boleta_Partido_Democrata_Cordoba_1919_blanco.svg", 1032 / 781), bl=0.84, eje=True)
+CAND["SOC"].update(_logo("Emblema_del_Partido_Socialista_Argentino.svg", 1.0), eje=True)
 GREY_T, GREY_N, GREY_P = "#cfcfcf", "#8c8c8c", "#e6dcc3"
 KEYS = [[GREY_T, "Territorio nacional: no votaba"], [GREY_N, "Cifras subsumidas en otra unidad"],
         [GREY_P, "San Juan y Santiago del Estero: sin datos aún"]]
@@ -679,11 +712,15 @@ function drawInsets(){
   clipHoles();""")
 sub("    if(I.sf)st+=`;--sf:${(I.sf/sc).toFixed(4)}px`;", "    if(I.sf)st+=`;--sf:${(I.sf/sc).toFixed(4)}px`;\n    if(I.so)st+=`;--so:${(I.so/sc).toFixed(4)}px`;")
 sub("function drawExterior(){\n  const g=$(\"#exterior\");g.replaceChildren();", "function drawExterior(){\n  const g=$(\"#exterior\");g.replaceChildren();\n  if(DATA.exterior===false){$(\"#malv\").replaceChildren();return;}")
+# nombre del partido: si hay logo y no entra entre el marco del logo (x 203) y el borde, se comprime (Concentración Conservadora con la bandera)
+sub('''    el("text",{x:424,y:y+21,"font-size":21,fill:"#fff","text-anchor":"end"},g,C.n);''',
+    '''    {const tn=el("text",{x:424,y:y+21,"font-size":21,fill:"#fff","text-anchor":"end"},g,C.n);
+     if(C.img){const mx=424-208;if(tn.getComputedTextLength()>mx){tn.setAttribute("textLength",mx);tn.setAttribute("lengthAdjust","spacingAndGlyphs");}}}''')
 # leyenda: claves de gris y modo sin rampa
 sub("""    el("text",{x:104,y:y+36,"font-size":lg.length>2?34:40,fill:"#fff","letter-spacing":-1},g,lg);
     el("rect",{x:104,y:y+41,width:lg.length>2?(lg.length*20):(lg.length*23),height:3,fill:"#fff",opacity:.8},g);""",
     """if(C.img){const ih=h*(C.bl||1.2),iw=ih*(C.ar||1),cv=el("svg",{x:93,y,width:110,height:h,overflow:"hidden"},g);   // el logo desborda la barra y se recorta al marco
-      el("image",{href:C.img,x:4+(h*1.2-iw)/2,y:-(ih-h)/2,width:iw,height:ih,preserveAspectRatio:"xMidYMid meet"},cv);}
+      el("image",{href:C.img,x:C.eje?Math.min(110,4+h*0.6+h*1.2*(850/510)/2)/2-iw/2:4+(h*1.2-iw)/2,y:-(ih-h)/2,width:iw,height:ih,preserveAspectRatio:"xMidYMid meet"},cv);}
     else{el("text",{x:104,y:y+36,"font-size":lg.length>2?34:40,fill:"#fff","letter-spacing":-1},g,lg);
     el("rect",{x:104,y:y+41,width:lg.length>2?(lg.length*20):(lg.length*23),height:3,fill:"#fff",opacity:.8},g);}""")
 sub("""    y+=h+(idx+1<rows.length&&!LG&&wins[rows[idx+1].code]?5:7);
