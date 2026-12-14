@@ -1,6 +1,6 @@
 # Post para X/Twitter: presidencial de 1916 por departamento y boletas
 
-Tres tuits (247, 270 y 277 caracteres). El atlas no está publicado en el sitio (Pages en pausa): va con imágenes, sin enlace.
+Cinco tuits (247, 270, 277, 262 y 257 caracteres). El atlas no está publicado en el sitio (Pages en pausa): va con imágenes, sin enlace.
 
 ---
 
@@ -16,6 +16,14 @@ Revisando esos expedientes aparecieron boletas originales. Esta es de la Concent
 
 Hay 321 departamentos con votos de la época. Santiago del Estero va con el total de la provincia, seis departamentos de San Luis y Córdoba son estimaciones (rayados) y siete de San Juan siguen en gris porque no encontré sus cifras. Los logos de la leyenda salen de las boletas.
 
+**4/** (imágenes: `_local/mas1916/tw_capital/acta_21P_p6_electores.png`, `acta_21P_p7_diputados.png`)
+
+Un hallazgo de paso: en la Wikipedia, De la Torre figura con 13.617 votos en la Capital que nunca tuvo. El acta de la Junta muestra que el PDP no presentó lista de electores ahí: esos votos son de Ibarguren, su candidato a diputado. Queda con 17,18 %.
+
+**5/** (imágenes: `_local/mas1916/tw_capital/LP_1916-03-29_calculo_pdp.png`, `LP_1916-03-31_manifiesto_ps.png`, `LP_1916-03-23_boletas.png`)
+
+¿Por qué no fue con electores? Tercero, no iba a sacar ninguno. Pidió votar a los electores socialistas para quitarle a Yrigoyen los 30 de la mayoría, contando con que lo votaran en el colegio. El PS negó todo pacto. No alcanzó: la UCR ganó por 8.700 votos.
+
 ---
 
 ## Texto alternativo
@@ -27,9 +35,14 @@ Hay 321 departamentos con votos de la época. Santiago del Estero va con el tota
 - `1916_Jujuy_Partido_Provincial_Puch.png`: «Boleta del Partido Provincial de Jujuy, 1916: seis electores de presidente y Ángel E. Puch para diputado.»
 - `atlas_1916_ucr.png`: «Mapa del porcentaje de Yrigoyen por departamento en 1916.»
 - `atlas_1916_con.png`: «Mapa del porcentaje de Rojas, la Concentración Conservadora, por departamento en 1916.»
+- `acta_21P_p6_electores.png` y `acta_21P_p7_diputados.png`: «Acta de proclamación de la Junta Escrutadora de la Capital, 15 de abril de 1916: tres listas de electores (UCR 61.604, Partido Socialista 52.895, Partido Socialista Argentino 760) y la lista de diputados, donde Carlos Ibarguren tiene 13.617 votos.»
+- `LP_1916-03-29_calculo_pdp.png`: «La Prensa, 29 de marzo de 1916: el comité central del PDP cuenta los 30 electores de la Capital como dudosos y espera que los socialistas prefieran la fórmula demócrata.»
+- `LP_1916-03-31_manifiesto_ps.png`: «La Prensa, 31 de marzo de 1916: manifiesto del Partido Socialista sobre la actitud de los demócratas, que niega todo compromiso con otro partido.»
+- `LP_1916-03-23_boletas.png`: «La Prensa, 23 de marzo de 1916: la Junta aprueba las boletas de diputados de cuatro partidos y las de electores solo del Partido Socialista.»
 
 ## Cifras
 
 - 48,11 / 21,21 / 17,18 / 9,37 / 3,97: tabla del artículo de la Wikipedia corregida en la Capital con el acta 21-P-1916 (`comun/wikitop.py`, `WIKI['1916p']`).
 - 321 unidades con votos, seis rayadas, siete grises de San Juan: `mapas/mapa1916/CONTROL_ATLAS.json` y LEEME.
 - La boleta de Concentración: expediente 19-P-1916, pp. 40-41 y acta del 4 de abril, pp. 44-49 (Moyano y Conforti, voto en blanco por el art. 62 de la ley 8871; Ruiz en disidencia). Ver `transcripciones/1916presi/boletas/LEEME.md`.
+- Capital (tuits 4 y 5): acta 21-P-1916 pp. 6-7; *La Prensa* 23-mar p. 11, 29-mar p. 12 y 31-mar p. 11; 61.604 - 52.895 = 8.709. Ver `transcripciones/1916presi/capital_pdp_electores.md`.
