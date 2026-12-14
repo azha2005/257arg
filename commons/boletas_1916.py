@@ -51,12 +51,15 @@ B = [  # (archivo local, nombre en Commons, expediente, página, es, en, categor
      "Back of the Radical Civic Union ballot fragment found at polling station 1 of Trinidad, San Juan (2 April 1916).",
      ['Unión Cívica Radical', 'Politics of San Juan Province'], ['ucr']),
     ('1916_SanJuan_Concentracion_Civica_Rivadavia_m2.png', T + 'Presidente y diputados San Juan - Concentración Cívica.png', '19-p-1916', 40,
-     "Boleta de la Concentración Cívica de San Juan, integrante de la [[:es:Concentración Nacional|Concentración Conservadora]] que llevó a "
-     "[[:es:Ángel Dolores Rojas|Ángel D. Rojas]] para presidente (elecciones del 2 de abril de 1916): bandera, diputados Roberto Vidart y Horacio C. Videla "
+     "Boleta de la Concentración Cívica de San Juan, el partido del gobernador [[:es:Ángel Dolores Rojas|Ángel D. Rojas]], integrante de la "
+     "[[:es:Concentración Nacional|Concentración Conservadora]] (elecciones del 2 de abril de 1916). La Concentración fue al comicio sin candidato "
+     "presidencial: Luis Güemes había renunciado días antes; sus electores votaron a Rojas en el colegio electoral del 12 de junio. "
+     "Lleva bandera, diputados Roberto Vidart y Horacio C. Videla "
      "y electores Saturnino S. Aráoz, Amador Izasa, José E. Delgado, Apolinar Flores, José P. Rodríguez, Cirilo Rojas y Juan Maurín. "
      "En el dorso, a mano: «voto por Partido Radical». La Junta Escrutadora la discutió (mesa 2 de Rivadavia) y por mayoría la computó como voto en "
      "blanco según el art. 62 de la ley 8871 (acta del 4 de abril, pp. 44-49 del mismo expediente).",
-     "Ballot of the Concentración Cívica of San Juan, part of the Conservative Concentration that ran Ángel D. Rojas for president (2 April 1916). "
+     "Ballot of the Concentración Cívica of San Juan, the party of governor Ángel D. Rojas, part of the Conservative Concentration (2 April 1916), "
+     "which went to the polls without a presidential candidate after Luis Güemes withdrew; its electors voted for Rojas in the electoral college on 12 June. "
      "On the back, handwritten: «voto por Partido Radical». The scrutiny board counted it as a blank vote by majority (record of 4 April, pp. 44-49).",
      ['Politics of San Juan Province'], ['dorso_cc']),
     ('1916_SanJuan_Concentracion_Civica_Rivadavia_m2_dorso.png', T + 'Presidente y diputados San Juan - Concentración Cívica (dorso).png', '19-p-1916', 41,

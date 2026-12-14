@@ -10,7 +10,7 @@ Hace 110 años Yrigoyen ganaba la primera elección presidencial con voto secret
 
 **2/** (imágenes: `_local/mas1916/boletas/1916_SanJuan_Concentracion_Civica_Rivadavia_m2.png`, `..._dorso.png`, `1916_SanJuan_PS_presidente_y_diputados.png`, `1916_Jujuy_Partido_Provincial_Puch.png`)
 
-Revisando esos expedientes aparecieron boletas originales. Esta es de la Concentración Cívica de San Juan, que llevaba a Ángel D. Rojas para presidente. Al dorso alguien escribió «voto por Partido Radical». La junta la discutió y la terminó contando como voto en blanco.
+Revisando esos expedientes aparecieron boletas originales. Esta es de la Concentración Cívica de San Juan, que fue sin candidato presidencial (Güemes había renunciado días antes). Al dorso alguien escribió «voto por Partido Radical». La junta la discutió y la terminó contando como voto en blanco.
 
 **3/** (imágenes: `png_blanco/mapa1916/atlas_1916_ucr.png`, `png_blanco/mapa1916/atlas_1916_con.png`)
 

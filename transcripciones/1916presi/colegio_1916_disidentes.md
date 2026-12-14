@@ -6,6 +6,16 @@ Búsqueda del 14-dic-2026, a pedido del usuario. Fuente: *La Prensa* de Buenos A
 
 Yrigoyen tuvo 133 electores propios; hacían falta 151 de 300. Los 19 electores de la mayoría de Santa Fe eran radicales disidentes (Lehmann), que habían ido sin fórmula presidencial. Conservadores, demócratas progresistas y disidentes juntos tenían mayoría, así que la presidencia dependía de ellos.
 
+## La Concentración fue al comicio sin candidato
+
+*La Prensa*, 1 y 2 de abril de 1916:
+- **La renuncia de Güemes.** Luis Güemes, senador por Salta y candidato de la Concentración Conservadora con Marcelino Ugarte (fórmula del Coliseo), renunció entre el 30 y el 31 de marzo, dos días antes de la elección. Según el diario, desde Corrientes le ofrecieron patrocinar su candidatura sin Ugarte, y Ugarte exigía la fórmula completa. Güemes mandó su renuncia al comité de senadores sin consultar, y la junta de senadores que dirigía su campaña se declaró disuelta.
+- **Sin candidato.** Los conservadores fueron igual a los comicios con sus electores, «aplazando sus resoluciones para después de las elecciones».
+- **Excepciones.** La Unión Democrática de Santiago del Estero siguió con Güemes-Ugarte. El Partido Conservador de Tucumán se abstuvo: su manifiesto invoca la renuncia y que el PDP había resuelto «votar las candidaturas de un partido» opuesto, los socialistas de la Capital. Por eso no hay lista conservadora en Tucumán.
+- **Hacia De la Torre.** En Bella Vista (Corrientes) un comité proclamó la fórmula De la Torre-Carbó. El mismo día aparece otra agrupación que «acepta la fórmula» del PDP, pero el OCR no deja ver cuál es.
+
+Un acuerdo general de los electores conservadores, salvo los bonaerenses, para votar a De la Torre (lo plantea @Theodiscus2 en X) no aparece en lo leído. Al colegio, De la Torre llegó con 20 electores: buena parte de los suyos (Corrientes, Córdoba, Salta) votó a Rojas, proclamado el 10 de junio por una convención conservadora y demócrata.
+
 ## Lo que dice *La Prensa*
 
 - **14 de mayo.** Reportaje de *La Prensa* al gobernador Rodolfo Lehmann en Santa Fe, con el título «La solución deberá ser radical. Exclusión de toda fórmula conservadora». Lehmann dice que los electores disidentes «están en el deber primordial de consolidar el triunfo de una política radical». Rechaza la unión de las fuerzas adversarias al radicalismo («una coincidencia accidental de fuerzas antagónicas»). El diario concluye que las fuerzas conservadoras «deben descartar el voto hasta ayer incierto» de los disidentes. El mismo día, desde Córdoba: Lehmann le telegrafió a Loza que los 19 electores «han resuelto dar su voto por la fórmula Irigoyen-Luna» (15-may).
