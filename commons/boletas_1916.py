@@ -391,6 +391,78 @@ def articulo_corregido(res, gal_map, gal_bol):
     (OUT / 'articulo_1916.diff').write_text(''.join(d), encoding='utf-8')
 
 
+LEG = ROOT / 'commons/1916'
+LEG_BASE = LEG / 'w1916leg_173883957.txt'   # wikitexto de «Elecciones legislativas de Argentina de 1916», rev. 173883957 (10-jun-2026)
+
+
+def articulo_legislativas(gal_bol):
+    """Artículo de las legislativas de 1916 con logos, mapas por departamento y boletas (lo edita el usuario)."""
+    base = LEG_BASE.read_text(encoding='utf-8').replace('\r\n', '\n')
+    mapas = sorted(f.name for f in (LEG / 'subir').glob('*(solo mapa).svg'))
+    res = [m for m in mapas if 'Resultados' in m][0]
+    resto = [m for m in mapas if m != res]
+    rot = lambda m: (m.split(' - ', 1)[1].replace(' por departamento (solo mapa).svg', '').replace('Participacion', 'Participación')
+                     .replace('Concentracion', 'Concentración').replace('Comite', 'Comité'))
+    gal_map = '\n'.join('%s|%s' % (m, rot(m)) for m in resto)
+    t = _sub(base, [
+        ('| imagen1 =File:Escudo de la UCR.svg', '| imagen1 =File:Flag of Radical Civic Union.svg'),
+        ('| imagen2 = File:Lightblue flag waving.svg', '| imagen2 = File:Bandera de la Concentración Cívica de San Juan (boleta de 1916, en color).svg'),
+        ('| imagen3 =File:Escudo_del_PDP.svg', '| imagen3 =File:Logo del Partido Demócrata de Córdoba (boleta de 1919).svg'),
+        ('== Elecciones parciales ==',
+         '== Resultados por departamento ==\n'
+         f'[[Archivo:{res.replace("(solo mapa)", "(con leyenda)")}|miniaturadeimagen|centro|550px|Resultado por departamento (división departamental de 1914): '
+         'lista del candidato más votado de cada partido. San Juan y Santiago del Estero se pintan con su total provincial, salvo el departamento Capital de San Juan; '
+         "gris: territorios nacionales, que no votaban. Fuentes: Darío Cantón, ''Materiales para el estudio de la sociología política en la Argentina'' (1968); "
+         'actas de las juntas escrutadoras en los expedientes de la Cámara de Diputados (La Rioja, 9-D-1916; Salta, 58-D-1916); '
+         "''La Prensa'' y ''La Época'' de abril de 1916.]]\n"
+         f'<gallery mode="packed" heights=220>\n{gal_map}\n</gallery>\n\n'
+         '== Boletas ==\n'
+         'Boletas agregadas a las actas de las juntas escrutadoras, conservadas en los expedientes de la '
+         '[[Cámara de Diputados de la Nación Argentina|Cámara de Diputados]]. Las de San Juan y Jujuy llevan juntas las listas de electores de presidente y de diputados.\n'
+         f'<gallery mode="packed" heights=200>\n{gal_bol}\n</gallery>\n\n'
+         '== Elecciones parciales ==')])
+    (LEG / 'articulo_legislativas_1916_corregido.wiki').write_text(t, encoding='utf-8')
+    import difflib
+    d = difflib.unified_diff(base.splitlines(True), t.splitlines(True), 'rev. 173883957', 'propuesta')
+    (LEG / 'articulo_legislativas_1916.diff').write_text(''.join(d), encoding='utf-8')
+    md = f"""# Cambios propuestos al artículo «Elecciones legislativas de Argentina de 1916»
+
+Generado por `python commons/boletas_1916.py` el {FECHA}. Los edita el usuario; desde el proyecto no se toca la Wikipedia.
+
+**Atajo:** [`articulo_legislativas_1916_corregido.wiki`](articulo_legislativas_1916_corregido.wiki) es el artículo entero con los cambios, armado sobre la revisión 173883957 (10 de junio de 2026), la vigente el {FECHA}. Si nadie lo editó después, se pega entero; si no, aplicar a mano lo de [`articulo_legislativas_1916.diff`](articulo_legislativas_1916.diff).
+
+Antes de pegarlo, tienen que estar en Commons los logos y las boletas de `../1916p/boletas_y_logos/subir/` y los mapas de `subir/` (ver `../SUBIR_1916.md`).
+
+## 1. Logos de la ficha
+
+- UCR: `Escudo de la UCR.svg` (el escudo es de 1931) pasa a `Flag of Radical Civic Union.svg`, la bandera radical de la época, como en el artículo presidencial.
+- Concentración Conservadora: `Lightblue flag waving.svg` pasa a la bandera de la boleta de Concentración Cívica de San Juan de 1916 (expediente HCDN 19-P-1916, p. 40), con las franjas en celeste.
+- PDP: `Escudo del PDP.svg` pasa al «P. D.» de la boleta del Partido Demócrata de Córdoba de 1919 (167-OV-1919). Es tres años posterior a la elección: si alguien lo objeta, se puede volver al escudo.
+- Partido Socialista: sin cambios.
+
+## 2. Mapa de la ficha
+
+No se toca: `Resultados por distrito.svg` muestra además los diputados electos por distrito. El mapa por departamento va en una sección nueva. Si se prefiere reemplazarlo (como en el artículo presidencial), cambiar `|mapa =` por `Archivo:{res}` y `|mapa_título =` por «Resultado por departamento».
+
+## 3. Sección «Resultados por departamento»
+
+Antes de «Elecciones parciales»: el mapa con leyenda de los resultados y una galería con los demás ({len(resto)} mapas).
+
+## 4. Sección «Boletas»
+
+Las mismas ocho boletas del artículo presidencial: las de San Juan y Jujuy llevan juntas las listas de electores y de diputados, y las dos de La Rioja son votos para diputado.
+
+## Datos
+
+La tabla del artículo no cambia. Lo nuevo del mapa confirma sus cifras: La Rioja, rehecha mesa por mesa con el acta del expediente 9-D-1916, suma Baigorrí 5.461 y Jaramillo 6.742, como la tabla (el cuadro de Cantón estaba incompleto). En la Capital, los 13.617 del PDP son de Ibarguren, diputado: están bien en este artículo (el error era del presidencial).
+
+Resumen de edición sugerido: «Mapas por departamento, boletas de 1916 de los expedientes de la Cámara de Diputados y logos de época en la ficha».
+"""
+    (LEG / 'ARTICULO_LEGISLATIVAS_1916.md').write_text(md, encoding='utf-8')
+
+
 if __name__ == '__main__':
     main()
-    articulo_corregido(*articulo())
+    _a = articulo()
+    articulo_corregido(*_a)
+    articulo_legislativas(_a[2])

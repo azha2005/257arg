@@ -282,7 +282,9 @@ for k, (P, vot, why) in PRENSA.items():
 
 # ---- La Rioja entera desde el acta de la Junta Escrutadora (exp. 9-D-1916), mesa por mesa (14-dic-2026, pedido del usuario).
 # El cuadro de Cantón queda lejos del total proclamado (faltaban 900 radicales y 2.333 provincialistas) y trae cifras imposibles
-# (Sanagasta 21 provincialistas contra 215 del acta). Se toma el primer candidato de cada lista, como en el resto del atlas.
+# (Sanagasta 21 provincialistas contra 215 del acta). Se toma el candidato más votado de cada lista en la provincia, como en el resto
+# del atlas: Baigorrí (UCR, primera cifra de la transcripción) y Jaramillo (conservador, segunda cifra; De la Colina es la primera).
+# Así La Rioja suma 5.461 y 6.742, exactamente la tabla del artículo.
 # Transcripción: transcripciones/1916presi/larioja_9D_mesas.csv (la misma del atlas presidencial).
 LR_ALIAS = {"Juarez Celman": "Gobernador Gordillo", "General La Madrid": "General Lamadrid"}
 _lr_keys = {norm(n): n for (p, n) in canton if p == "La Rioja"}
@@ -293,7 +295,7 @@ for m in csv.DictReader(open(os.path.join(HERE, "..", "../transcripciones/1916pr
     col = LR_ALIAS.get(m["colegio"], m["colegio"])
     d = _lr.setdefault(_lr_keys[norm(col)], dict(UCR=0, PRV=0, mesas=0, pags=set()))
     d["UCR"] += int(m["diputados_radicales"].split("/")[0] or 0)
-    d["PRV"] += int(m["diputados_conservadores"].split("/")[0] or 0)
+    d["PRV"] += int(m["diputados_conservadores"].split("/")[-1] or 0)
     d["mesas"] += 1
     if m["pagina_pdf"]: d["pags"].add(int(m["pagina_pdf"]))
 for n, d in _lr.items():
@@ -303,7 +305,7 @@ for n, d in _lr.items():
     r["flags"].discard("sin_datos"); r["flags"].discard("celda_perdida")
     r["recon"] = [x for x in r["recon"] if x.startswith("Inscriptos")]
     pg = sorted(d["pags"])
-    r["prensa"] = ("Votos del acta de la Junta Escrutadora Nacional de La Rioja (Cámara de Diputados, expediente 9-D-1916%s), %d mesa%s: primer candidato de cada lista. "
+    r["prensa"] = ("Votos del acta de la Junta Escrutadora Nacional de La Rioja (Cámara de Diputados, expediente 9-D-1916%s), %d mesa%s: Baigorrí (UCR) y Jaramillo (conservador), los más votados de cada lista en la provincia. "
                    % ((", pp. PDF %d-%d" % (pg[0], pg[-1])) if pg else "", d["mesas"], "s" if d["mesas"] > 1 else "")
                    + ("Cantón traía %s." % viejo if viejo else ""))
     if r.get("vot") is not None and r["vot"] < d["UCR"] + d["PRV"]:

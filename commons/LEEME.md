@@ -8,7 +8,7 @@ Una carpeta por atlas, cada una con `subir/` (archivos + wikitext) y su `LEEME_S
 |---|---|---|---|
 | [1912](1912/LEEME_SUBIDA.md) | Elecciones legislativas de Argentina de 1912 | 8 SVG + 4 PNG | Se puede subir; **cobertura departamental parcial** (Capital, Córdoba, Mendoza y 5 de 19 departamentos de Santa Fe; 11 provincias pintadas enteras): leer los avisos antes |
 | [1914](1914/LEEME_SUBIDA.md) | Elecciones legislativas de Argentina de 1914 | 8 SVG + 4 PNG | Se puede subir; **cobertura departamental parcial** (7 provincias, Santa Fe con 13 de 19 departamentos de prensa y 6 pintadas enteras): leer los avisos antes |
-| [1916](1916/LEEME_SUBIDA.md) | Elecciones legislativas de Argentina de 1916 | 8 SVG + 4 PNG | Se puede subir |
+| [1916](1916/LEEME_SUBIDA.md) | Elecciones legislativas de Argentina de 1916 | 8 SVG + 4 PNG | Se puede subir; texto corregido del artículo en `1916/ARTICULO_LEGISLATIVAS_1916.md`. **Orden de subida de todo 1916: [SUBIR_1916.md](SUBIR_1916.md)** |
 | [1916p](1916p/LEEME_SUBIDA.md) | Elecciones presidenciales de Argentina de 1916 | 14 SVG + 7 PNG | Se puede subir (lleva 6 departamentos estimados, rayados); más 8 boletas y 3 logos en `1916p/boletas_y_logos/` y los cambios al artículo |
 | [1922](1922/LEEME_SUBIDA.md) | Elecciones presidenciales de Argentina de 1922 | 8 SVG + 4 PNG | Se puede subir |
 | [1930](1930/LEEME_SUBIDA.md) | Elecciones legislativas de Argentina de 1930 | 10 SVG + 5 PNG | Se puede subir |
