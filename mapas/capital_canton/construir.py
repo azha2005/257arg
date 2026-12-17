@@ -303,13 +303,16 @@ def candidatos_1904(eleccion):
     }
 
 
-import capital1954
+import capital1954, capital1916
 for i,e in enumerate(salida):
     if e["n"] == 24:
         e["por_candidato"] = candidatos_1904(e)
     elif e['n'] == 62:
         salida[i], control54 = capital1954.para_visor(e)
         json.dump(control54, open(os.path.join(AQUI, 'CONTROL_CAPITAL_1954.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+    elif e['n'] == 36:   # presidente 1916: votos de La Prensa y La Vanguardia (el CD invierte circ. 2, 4 y 8)
+        salida[i], control16 = capital1916.para_visor(e)
+        json.dump(control16, open(os.path.join(AQUI, 'CONTROL_CAPITAL_1916.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
 
 # --- control: ganadores por elección y colores de respaldo usados por ganadores
 for e in salida:

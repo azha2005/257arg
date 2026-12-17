@@ -14,6 +14,7 @@ GRUPOS = [
     ("1912-1930", "Ley Sáenz Peña, 1912 a 1930", "Por departamento, con Cantón, actas del Congreso y prensa de época.", [
         ("mapas/mapa1912/atlas_1912_diputados.html", "1912", "Diputados nacionales", "Cobertura parcial"),
         ("mapas/mapa1914/atlas_1914_diputados.html", "1914", "Diputados nacionales", "Cobertura parcial"),
+        ("mapas/mapa1916/atlas_1916.html", "1916", "Presidente, electores", "Departamentos sin cifra de electores en gris"),
         ("mapas/mapa1916dip/atlas_1916_diputados.html", "1916", "Diputados nacionales", ""),
         ("mapas/mapa1918/atlas_1918.html", "1918", "Diputados nacionales", "Cobertura parcial; reservas de fuente"),
         ("mapas/mapa1920/atlas_1920.html", "1920", "Diputados nacionales", "Cobertura parcial; reservas de fuente"),

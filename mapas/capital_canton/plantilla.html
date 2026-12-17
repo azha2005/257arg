@@ -248,7 +248,7 @@ function ganador(f,e){const{p,pos}=partes(f,e);const c=f.candidatos||p.filter(x=
 function totales(e,s){ // ciudad: fila TOTAL de la hoja para T; para un sexo, suma de unidades
  const U=datos(e,s);const sum=e.cols.map(()=>0);let ins=0,vot=0,hi=false,hv=false;
  Object.values(U).forEach(f=>{f.p.forEach((v,i)=>sum[i]+=v||0);if(f.ins!=null){ins+=f.ins;hi=true}if(f.vot!=null){vot+=f.vot;hv=true}});
- if(s==="T"&&e.tot&&e.tot.p.some(x=>x!=null))return{p:e.tot.p.map((v,i)=>v==null?sum[i]:v),ins:e.tot.ins??(hi?ins:null),vot:e.tot.vot??(hv?vot:null),fuente:e.fuente?"suma de las 14 circunscripciones":"fila TOTAL de la hoja"};
+ if(s==="T"&&e.tot&&e.tot.p.some(x=>x!=null))return{p:e.tot.p.map((v,i)=>v==null?sum[i]:v),ins:e.tot.ins??(hi?ins:null),vot:e.tot.vot??(hv?vot:null),fuente:e.fuente?"suma de las "+Object.keys(e.u.T).length+" circunscripciones":"fila TOTAL de la hoja"};
  return{p:sum,ins:hi?ins:null,vot:hv?vot:null,fuente:"suma de las unidades"}}
 
 function modos(e){const t=totales(e,"T"),pos=t.p.reduce((a,b)=>a+(b||0),0);
