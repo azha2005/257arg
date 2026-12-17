@@ -94,8 +94,10 @@ GRUPOS = [
         ("mapas/mapa2023paso/atlas_2023paso.html", "2023", "PASO presidente", ""),
         ("mapas/mapa2023pasodip/atlas_2023pasodip.html", "2023", "PASO diputados", ""),
     ]),
-    ("capital", "Ciudad de Buenos Aires, 1864 a 2007", "104 elecciones por parroquia y circunscripción, del CD de Cantón y Jorrat. Los límites anteriores a 1904 son reconstrucciones aproximadas.", [
+    ("capital", "Ciudad de Buenos Aires, 1864 a 2007", "104 elecciones por parroquia y circunscripción, del CD de Cantón y Jorrat, y las diputaciones de 1914 y 1916 por circuito, de La Vanguardia. Los límites anteriores a 1904 son reconstrucciones aproximadas.", [
         ("mapas/capital_canton/capital_1864_2007.html", "1864-2007", "Capital, 104 elecciones", "Parroquias hasta 1898, circunscripciones desde 1904"),
+        ("mapas/mapa1914capcircuitos/atlas_1914_capital_circuitos.html", "1914", "Diputados nacionales por circuito", "195 circuitos, La Vanguardia"),
+        ("mapas/mapa1916capcircuitos/atlas_1916_capital_circuitos.html", "1916", "Diputados nacionales por circuito", "198 circuitos, La Vanguardia"),
     ]),
     ("amba", "AMBA por circuito y por radio censal", "Capital y 40 partidos. Por radio son estimaciones: el voto se publica por mesa.", [
         ("mapas/mapaAMBA2003radios/atlas_amba2003radios.html", "2003", "Presidente, por radio", "Estimado"),
